@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type PointerEvent } from "react";
 import type { PortraitTemplateId, PortraitTransform, SenderPortraitDraft } from "../../lib/surprise-contract";
-import { removePortraitBackground, type PortraitPhase } from "../../lib/portrait/remove-background";
+import {
+  removePortraitBackground,
+  warmPortraitBackgroundRemoval,
+  type PortraitPhase,
+} from "../../lib/portrait/remove-background";
 import { createPortraitSticker } from "../../lib/portrait/sticker";
 import {
   balloonTemplate,
@@ -79,13 +83,29 @@ function isAbortError(value: unknown) {
   return value instanceof DOMException && value.name === "AbortError";
 }
 
+function cannotRetryPhoto(value: unknown) {
+  if (!(value instanceof Error)) return false;
+  return value.message.startsWith("请使用 JPG")
+    || value.message.startsWith("照片请控制在")
+    || value.message.startsWith("照片无法读取");
+}
+
 function phaseLabel(phase: PortraitPhase | "composing" | null) {
   if (phase === "decoding") return "正在读取照片…";
-  if (phase === "loading") return "正在准备本地抠图组件…";
-  if (phase === "processing") return "正在本地抠出人物…";
-  if (phase === "finishing") return "正在处理剪纸边缘…";
-  if (phase === "composing") return "正在放入生日模板…";
+  if (phase === "loading") return "正在准备抠图…";
+  if (phase === "processing") return "正在去除背景…";
+  if (phase === "finishing") return "正在整理人物边缘…";
+  if (phase === "composing") return "正在生成生日海报…";
   return "";
+}
+
+function layerStyle(position: PortraitTransform): CSSProperties {
+  return {
+    left: `${position.centerX * 100}%`,
+    top: `${position.centerY * 100}%`,
+    width: `${position.width * 100}%`,
+    transform: `translate(-50%, -50%) rotate(${position.rotation}rad)`,
+  };
 }
 
 export function PortraitEditor({ value, recipientName, onChange, onBusyChange }: PortraitEditorProps) {
@@ -101,10 +121,37 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
     height: number;
   } | null>(null);
   const [phase, setPhase] = useState<PortraitPhase | "composing" | null>(null);
+  const [savingPoster, setSavingPoster] = useState(false);
   const [error, setError] = useState("");
+  const sourcePhotoRef = useRef<{ file: File; url: string } | null>(null);
+  const [sourcePhotoUrl, setSourcePhotoUrl] = useState("");
   const [placement, setPlacement] = useState<PortraitTransform>(() => value?.transform ?? defaultTransform("balloon"));
   const [previewUrl, setPreviewUrl] = useState(value?.posterImageUrl ?? "");
   const placementRef = useRef(placement);
+  const stickerRef = useRef<HTMLImageElement | null>(null);
+  const dragFrame = useRef<number | null>(null);
+
+  function paintSticker(nextPlacement: PortraitTransform) {
+    const sticker = stickerRef.current;
+    if (!sticker) return;
+    sticker.style.left = `${nextPlacement.centerX * 100}%`;
+    sticker.style.top = `${nextPlacement.centerY * 100}%`;
+    sticker.style.width = `${nextPlacement.width * 100}%`;
+    sticker.style.transform = `translate(-50%, -50%) rotate(${nextPlacement.rotation}rad)`;
+  }
+
+  function paintDraggedSticker(nextPlacement: PortraitTransform, start: PortraitTransform, width: number, height: number) {
+    const sticker = stickerRef.current;
+    if (!sticker) return;
+    const x = (nextPlacement.centerX - start.centerX) * width;
+    const y = (nextPlacement.centerY - start.centerY) * height;
+    sticker.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0) rotate(${nextPlacement.rotation}rad)`;
+  }
+
+  function cancelDragFrame() {
+    if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
+    dragFrame.current = null;
+  }
 
   function updatePlacement(nextPlacement: PortraitTransform) {
     placementRef.current = nextPlacement;
@@ -115,25 +162,48 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
     onBusyChangeRef.current = onBusyChange;
   }, [onBusyChange]);
 
+  useEffect(() => {
+    warmPortraitBackgroundRemoval();
+  }, []);
+
   useEffect(() => () => {
     // Cancel is reusable so React development-mode effect replay does not
     // leave this mounted editor with a permanently disposed coordinator.
     lifecycle.cancel();
+    if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
+    dragFrame.current = null;
+    if (sourcePhotoRef.current) URL.revokeObjectURL(sourcePhotoRef.current.url);
+    sourcePhotoRef.current = null;
     onBusyChangeRef.current?.(false);
   }, [lifecycle]);
 
   useEffect(() => {
-    onBusyChange?.(Boolean(phase));
-  }, [onBusyChange, phase]);
+    onBusyChange?.(Boolean(phase) || savingPoster);
+  }, [onBusyChange, phase, savingPoster]);
+
+  function clearSourcePhoto() {
+    if (sourcePhotoRef.current) URL.revokeObjectURL(sourcePhotoRef.current.url);
+    sourcePhotoRef.current = null;
+    setSourcePhotoUrl("");
+  }
 
   function cancelCurrentTask() {
     lifecycle.cancel();
+    onBusyChangeRef.current?.(false);
     setPhase(null);
+    setSavingPoster(false);
+    clearSourcePhoto();
+    setError("");
+    if (value) {
+      updatePlacement(value.transform);
+      paintSticker(value.transform);
+      setPreviewUrl(value.posterImageUrl);
+    }
   }
 
-  async function compose(task: PortraitTask, stickerImageUrl: string, templateId: PortraitTemplateId, nextPlacement: PortraitTransform) {
+  async function compose(task: PortraitTask, stickerImageUrl: string, templateId: PortraitTemplateId, nextPlacement: PortraitTransform, blocking = true) {
     if (!lifecycle.isCurrent(task)) return;
-    setPhase("composing");
+    if (blocking) setPhase("composing");
     setError("");
     try {
       const result = await composePortraitTemplate({
@@ -151,33 +221,47 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
         posterImageUrl,
         transform: result.portrait,
       });
+      clearSourcePhoto();
     } catch (caught) {
       if (isAbortError(caught) || !lifecycle.isCurrent(task)) return;
       setError(caught instanceof Error ? caught.message : "模板暂时没有生成，请重试。");
+      if (value) {
+        updatePlacement(value.transform);
+        paintSticker(value.transform);
+        clearSourcePhoto();
+      }
     } finally {
-      if (lifecycle.settle(task)) setPhase(null);
+      if (lifecycle.settle(task)) {
+        if (blocking) setPhase(null);
+        else setSavingPoster(false);
+        onBusyChangeRef.current?.(false);
+      }
     }
   }
 
-  function startCompose(stickerImageUrl: string, templateId: PortraitTemplateId, nextPlacement: PortraitTransform) {
+  function startCompose(stickerImageUrl: string, templateId: PortraitTemplateId, nextPlacement: PortraitTransform, blocking = true) {
     const task = lifecycle.begin();
-    void compose(task, stickerImageUrl, templateId, nextPlacement);
+    onBusyChangeRef.current?.(true);
+    setSavingPoster(!blocking);
+    void compose(task, stickerImageUrl, templateId, nextPlacement, blocking);
   }
 
   function scheduleCompose(nextPlacement: PortraitTransform, templateId = value?.templateId ?? "balloon") {
     updatePlacement(nextPlacement);
     if (!value?.stickerImageUrl) return;
+    onBusyChangeRef.current?.(true);
+    setSavingPoster(true);
     const stickerImageUrl = value.stickerImageUrl;
     lifecycle.schedule(() => {
-      startCompose(stickerImageUrl, templateId, nextPlacement);
-    }, 140);
+      startCompose(stickerImageUrl, templateId, nextPlacement, false);
+    }, 280);
   }
 
-  async function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
+  async function processPhoto(file: File) {
     const task = lifecycle.begin();
+    setSavingPoster(false);
+    setPhase("decoding");
+    onBusyChangeRef.current?.(true);
     setError("");
     try {
       const cutout = await removePortraitBackground(file, {
@@ -200,9 +284,24 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
     } catch (caught) {
       if (isAbortError(caught) || !lifecycle.isCurrent(task)) return;
       setError(caught instanceof Error ? caught.message : "抠图没有完成，请重试或换一张照片。");
+      if (value || cannotRetryPhoto(caught)) clearSourcePhoto();
     } finally {
-      if (lifecycle.settle(task)) setPhase(null);
+      if (lifecycle.settle(task)) {
+        setPhase(null);
+        onBusyChangeRef.current?.(false);
+      }
     }
+  }
+
+  function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    clearSourcePhoto();
+    const url = URL.createObjectURL(file);
+    sourcePhotoRef.current = { file, url };
+    setSourcePhotoUrl(url);
+    void processPhoto(file);
   }
 
   function chooseTemplate(templateId: PortraitTemplateId) {
@@ -218,7 +317,10 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
   }
 
   function pointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (!value || phase) return;
+    if (!value || phase || drag.current) return;
+    lifecycle.cancel();
+    onBusyChangeRef.current?.(true);
+    setSavingPoster(true);
     const bounds = event.currentTarget.getBoundingClientRect();
     drag.current = {
       pointerId: event.pointerId,
@@ -239,15 +341,54 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
       centerX: active.start.centerX + (event.clientX - active.startX) / active.width,
       centerY: active.start.centerY + (event.clientY - active.startY) / active.height,
     });
-    scheduleCompose(next);
+    placementRef.current = next;
+    if (dragFrame.current === null) {
+      dragFrame.current = requestAnimationFrame(() => {
+        dragFrame.current = null;
+        const currentDrag = drag.current;
+        if (currentDrag) paintDraggedSticker(placementRef.current, currentDrag.start, currentDrag.width, currentDrag.height);
+      });
+    }
   }
 
   function pointerUp(event: PointerEvent<HTMLDivElement>) {
+    const active = drag.current;
+    if (!active || active.pointerId !== event.pointerId) return;
+    const next = clampPlacement({
+      ...active.start,
+      centerX: active.start.centerX + (event.clientX - active.startX) / active.width,
+      centerY: active.start.centerY + (event.clientY - active.startY) / active.height,
+    });
+    drag.current = null;
+    cancelDragFrame();
+    updatePlacement(next);
+    paintSticker(next);
+    event.currentTarget.releasePointerCapture(event.pointerId);
+    if (value?.stickerImageUrl && (
+      next.centerX !== value.transform.centerX
+      || next.centerY !== value.transform.centerY
+      || next.width !== value.transform.width
+      || next.rotation !== value.transform.rotation
+    )) {
+      scheduleCompose(next);
+    } else {
+      setSavingPoster(false);
+      onBusyChangeRef.current?.(false);
+    }
+  }
+
+  function pointerCancel(event: PointerEvent<HTMLDivElement>) {
     if (drag.current?.pointerId !== event.pointerId) return;
     drag.current = null;
-    event.currentTarget.releasePointerCapture(event.pointerId);
-    if (value?.stickerImageUrl) startCompose(value.stickerImageUrl, value.templateId, placementRef.current);
+    cancelDragFrame();
+    const committed = value?.transform ?? placement;
+    updatePlacement(committed);
+    paintSticker(committed);
+    setSavingPoster(false);
+    onBusyChangeRef.current?.(false);
   }
+
+  const selectedTemplate = value?.templateId === "blue" ? blueTemplate : balloonTemplate;
 
   return (
     <section className={styles.editor} aria-label="生日主角照片">
@@ -274,10 +415,29 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
 
       {!value ? (
         <>
-          <button type="button" className={styles.addPhoto} onClick={() => inputRef.current?.click()} disabled={Boolean(phase)}>
-            <span>上传主角照片</span>
-            <small>建议使用单人正面或半身照</small>
-          </button>
+          {sourcePhotoUrl ? (
+            <div className={styles.processing}>
+              <img className={styles.processingPhoto} src={sourcePhotoUrl} alt="已选择的照片" />
+              <div className={styles.processingContent}>
+                <strong role="status" aria-live="polite">{phase ? phaseLabel(phase) : "照片未处理完成"}</strong>
+                {phase ? (
+                  <span className={styles.processingTrack} aria-hidden="true"><i /></span>
+                ) : (
+                  <button type="button" className={styles.retry} onClick={() => {
+                    if (sourcePhotoRef.current) void processPhoto(sourcePhotoRef.current.file);
+                  }}>重新处理</button>
+                )}
+              </div>
+              <button type="button" onClick={phase ? cancelCurrentTask : () => inputRef.current?.click()}>
+                {phase ? "取消" : "换照片"}
+              </button>
+            </div>
+          ) : (
+            <button type="button" className={styles.addPhoto} onClick={() => inputRef.current?.click()} disabled={Boolean(phase)}>
+              <span>上传主角照片</span>
+              <small>建议使用单人正面或半身照</small>
+            </button>
+          )}
           <p className={styles.localPrivacy}>原照只在本机处理，发布时只保存生成后的海报。</p>
         </>
       ) : (
@@ -287,11 +447,24 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
             onPointerDown={pointerDown}
             onPointerMove={pointerMove}
             onPointerUp={pointerUp}
-            onPointerCancel={() => { drag.current = null; }}
+            onPointerCancel={pointerCancel}
             aria-label="主角海报预览，可在画面上拖动人物"
           >
-            {previewUrl ? <img src={previewUrl} alt={`${recipientName || "TA"} 的生日主角海报预览`} /> : null}
-            {phase ? <span className={styles.previewBusy}>{phaseLabel(phase)}</span> : null}
+            {value.stickerImageUrl ? (
+              <>
+                <img className={styles.previewLayer} src={selectedTemplate.background.src} style={layerStyle(selectedTemplate.background)} alt="" />
+                <img ref={stickerRef} className={`${styles.previewLayer} ${styles.previewSticker}`} src={value.stickerImageUrl} style={layerStyle(placement)} alt={`${recipientName || "TA"} 的生日主角海报预览`} />
+                {selectedTemplate.foreground.map((layer) => (
+                  <img key={layer.src} className={styles.previewLayer} src={layer.src} style={layerStyle(layer)} alt="" />
+                ))}
+              </>
+            ) : previewUrl ? <img src={previewUrl} alt={`${recipientName || "TA"} 的生日主角海报预览`} /> : null}
+            {phase ? (
+              <div className={styles.previewBusy} role="status">
+                <span>{phaseLabel(phase)}</span>
+                <button type="button" onClick={cancelCurrentTask}>取消</button>
+              </div>
+            ) : null}
           </div>
 
           <fieldset className={styles.templates}>
@@ -335,12 +508,6 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
         </>
       )}
 
-      {phase && !value ? (
-        <div className={styles.processing} role="status">
-          <span>{phaseLabel(phase)}</span>
-          <button type="button" onClick={cancelCurrentTask}>取消</button>
-        </div>
-      ) : null}
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
     </section>
   );

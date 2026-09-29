@@ -130,10 +130,25 @@ function canvasSurface(size: number) {
   return { canvas, context };
 }
 
-async function bitmapFromUrl(src: string, signal?: AbortSignal) {
-  const response = await fetch(src, { signal });
-  if (!response.ok) throw new Error("模板素材加载失败，请重试。");
-  return createImageBitmap(await response.blob());
+// Only the fixed template artwork is cached. Repeated placement changes should
+// not fetch and decode every decorative layer again on a phone.
+const templateBitmaps = new Map<string, Promise<ImageBitmap>>();
+
+function bitmapFromUrl(src: string) {
+  let bitmap = templateBitmaps.get(src);
+  if (!bitmap) {
+    bitmap = fetch(src)
+      .then((response) => {
+        if (!response.ok) throw new Error("模板素材加载失败，请重试。");
+        return response.blob();
+      })
+      .then((blob) => createImageBitmap(blob));
+    templateBitmaps.set(src, bitmap);
+    void bitmap.catch(() => {
+      if (templateBitmaps.get(src) === bitmap) templateBitmaps.delete(src);
+    });
+  }
+  return bitmap;
 }
 
 function drawPlacement(
@@ -164,7 +179,7 @@ export async function composePortraitTemplate(options: {
   const assetLayers: LayerPlacement[] = [template.background, ...template.foreground];
   const [sticker, ...assets] = await Promise.all([
     createImageBitmap(options.sticker),
-    ...assetLayers.map((layer) => bitmapFromUrl(layer.src, options.signal)),
+    ...assetLayers.map((layer) => bitmapFromUrl(layer.src)),
   ]);
   try {
     if (options.signal?.aborted) throw new DOMException("已取消", "AbortError");
@@ -179,6 +194,5 @@ export async function composePortraitTemplate(options: {
     return { blob, width: PORTRAIT_TEMPLATE_SIZE, height: PORTRAIT_TEMPLATE_SIZE, portrait };
   } finally {
     sticker.close();
-    assets.forEach((asset) => asset.close());
   }
 }

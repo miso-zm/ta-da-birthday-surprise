@@ -867,6 +867,7 @@ export function SenderBuilder({
   }
 
   function goBack() {
+    if (currentStep === "memory" && memoryScreen === "portrait" && portraitBusy) return;
     setShowErrors(false);
     setPhotoError("");
     if (currentStep === "memory" && memoryScreen === "portrait") {
@@ -1284,7 +1285,7 @@ export function SenderBuilder({
   return (
     <main className={`${styles.shell} ${isMemoryComposer ? styles.scrapbookEditorShell : ""}`}>
       <header className={styles.header}>
-        <button type="button" className={styles.backButton} onClick={goBack}>
+        <button type="button" className={styles.backButton} onClick={goBack} disabled={currentStep === "memory" && memoryScreen === "portrait" && portraitBusy}>
           {currentIndex === 0 ? "退出" : "返回"}
         </button>
         <div className={styles.progress} aria-label={`第 ${currentIndex + 1} 步，共 ${SENDER_STEPS.length} 步`}>
@@ -1294,7 +1295,7 @@ export function SenderBuilder({
           </div>
         </div>
         <span className={styles.saveStatus} role="status" aria-live="polite">
-          {saveState === "saving"
+          {portraitBusy || saveState === "saving"
             ? "保存中"
             : saveState === "saved"
               ? "已保存"
@@ -1765,7 +1766,7 @@ export function SenderBuilder({
           disabled={publishState === "publishing" || photoReading || portraitBusy || (isScrapbookEditor && missingScrapbookSlots > 0)}
         >
           <span className={styles.primaryButtonLabel}>
-            {portraitBusy
+            {portraitBusy && !draft.portrait
               ? "正在制作主角海报…"
               : currentStep === "publish"
               ? publishState === "publishing" ? "正在发布…" : "发布惊喜"

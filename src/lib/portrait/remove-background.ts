@@ -3,6 +3,26 @@ import { applyMask, fitPortrait, foregroundBounds, MAX_PORTRAIT_BYTES, MODEL_EDG
 export type PortraitPhase = "decoding" | "loading" | "processing" | "finishing";
 export type PortraitCutout = { blob: Blob; width: number; height: number };
 
+let sharedWorker: Worker | null = null;
+let nextJobId = 0;
+
+function portraitWorker() {
+  if (!sharedWorker) sharedWorker = new Worker("/workers/portrait-v1.js", { type: "module" });
+  return sharedWorker;
+}
+
+function resetPortraitWorker(worker: Worker) {
+  if (sharedWorker !== worker) return;
+  worker.terminate();
+  sharedWorker = null;
+}
+
+/** Starts the same-origin model download after the user enters the optional portrait step. */
+export function warmPortraitBackgroundRemoval() {
+  if (typeof Worker === "undefined") return;
+  portraitWorker().postMessage({ type: "warmup" });
+}
+
 function assertNotAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw new DOMException("已取消", "AbortError");
 }
@@ -18,27 +38,46 @@ function canvas(width: number, height: number) {
 function infer(pixels: Float32Array, signal: AbortSignal | undefined, onPhase: (phase: PortraitPhase) => void): Promise<Float32Array> {
   return new Promise((resolve, reject) => {
     assertNotAborted(signal);
-    const worker = new Worker("/workers/portrait-v1.js", { type: "module" });
+    const worker = portraitWorker();
+    const jobId = ++nextJobId;
     let done = false;
     const finish = (error?: Error, result?: Float32Array) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
       signal?.removeEventListener("abort", abort);
-      worker.terminate();
+      worker.removeEventListener("message", onMessage);
+      worker.removeEventListener("error", onError);
+      worker.removeEventListener("messageerror", onMessageError);
       if (error) reject(error); else resolve(result!);
     };
-    const abort = () => finish(new DOMException("已取消", "AbortError"));
-    const timer = setTimeout(() => finish(new Error("处理时间较长，请重试或换一张较小的照片。")), 60_000);
+    const abort = () => {
+      resetPortraitWorker(worker);
+      finish(new DOMException("已取消", "AbortError"));
+    };
+    const timer = setTimeout(() => {
+      resetPortraitWorker(worker);
+      finish(new Error("处理时间较长，请重试或换一张较小的照片。"));
+    }, 60_000);
     signal?.addEventListener("abort", abort, { once: true });
-    worker.onmessage = ({ data }) => {
+    const onMessage = ({ data }: MessageEvent) => {
+      if (data?.jobId !== jobId) return;
       if (data.mask instanceof Float32Array) finish(undefined, data.mask);
       else if (data.error) finish(new Error("暂时无法完成抠图，请重试或换一张照片。"));
       else if (data.phase === "loading" || data.phase === "processing") onPhase(data.phase);
     };
-    worker.onerror = () => finish(new Error("抠图组件未能加载，请重试。"));
-    worker.onmessageerror = () => finish(new Error("抠图结果无法读取，请重试。"));
-    worker.postMessage({ pixels }, [pixels.buffer]);
+    const onError = () => {
+      resetPortraitWorker(worker);
+      finish(new Error("抠图组件未能加载，请重试。"));
+    };
+    const onMessageError = () => {
+      resetPortraitWorker(worker);
+      finish(new Error("抠图结果无法读取，请重试。"));
+    };
+    worker.addEventListener("message", onMessage);
+    worker.addEventListener("error", onError);
+    worker.addEventListener("messageerror", onMessageError);
+    worker.postMessage({ type: "infer", jobId, pixels }, [pixels.buffer]);
   });
 }
 

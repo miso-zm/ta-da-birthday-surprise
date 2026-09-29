@@ -26,6 +26,15 @@ test("removing after a drag cancels the delayed compose", async () => {
   assert.equal(lifecycle.busy, false);
 });
 
+test("quick successive drags only compose the final placement", async () => {
+  const lifecycle = new PortraitTaskLifecycle();
+  const composed = [];
+  lifecycle.schedule(() => composed.push("first"), 5);
+  lifecycle.schedule(() => composed.push("second"), 5);
+  await wait(15);
+  assert.deepEqual(composed, ["second"]);
+});
+
 test("an old task cannot commit or clear a replacement task", () => {
   const lifecycle = new PortraitTaskLifecycle();
   const first = lifecycle.begin();
