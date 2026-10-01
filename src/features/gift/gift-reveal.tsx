@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import type { GiftContent } from "@/lib/surprise-contract";
+import type { GiftContent, PortraitPosterContent } from "@/lib/surprise-contract";
 import { ConfettiBurst } from "@/features/shared/confetti-burst";
 import { PrimaryButton } from "@/features/shared/placeholders";
 import {
@@ -13,8 +13,15 @@ import styles from "./gift-reveal.module.css";
 
 type GiftRevealProps = {
   gift: GiftContent;
-  onReveal: () => void;
-  onContinue: () => void;
+  recipientName: string;
+  portrait?: PortraitPosterContent;
+  onReplay: () => void;
+  onExitPreview?: () => void;
+  onMediaError?: () => void;
+  onMediaLoad?: () => void;
+  onRetryMedia?: () => Promise<boolean>;
+  mediaRefreshing?: boolean;
+  mediaRecoveryError?: string;
 };
 
 function PlatformIcon({ platform }: { platform: GiftLinkPlatformId }) {
@@ -55,10 +62,23 @@ function ArrowIcon() {
   );
 }
 
-export function GiftReveal({ gift, onReveal, onContinue }: GiftRevealProps) {
+export function GiftReveal({
+  gift,
+  recipientName,
+  portrait,
+  onReplay,
+  onExitPreview,
+  onMediaError,
+  onMediaLoad,
+  onRetryMedia,
+  mediaRefreshing = false,
+  mediaRecoveryError,
+}: GiftRevealProps) {
   const [revealed, setRevealed] = useState(false);
+  const [failedPortraitUrl, setFailedPortraitUrl] = useState<string>();
   const didRevealRef = useRef(false);
   const platform = getGiftLinkPlatform(gift.externalUrl);
+  const portraitFailed = Boolean(portrait && failedPortraitUrl === portrait.imageUrl);
 
   const reveal = () => {
     if (didRevealRef.current) {
@@ -66,7 +86,6 @@ export function GiftReveal({ gift, onReveal, onContinue }: GiftRevealProps) {
     }
 
     didRevealRef.current = true;
-    onReveal();
     setRevealed(true);
   };
 
@@ -75,39 +94,76 @@ export function GiftReveal({ gift, onReveal, onContinue }: GiftRevealProps) {
       {!revealed ? (
         <div className={styles.preopen}>
           <Image
-            src="/assets/gift/gift-preopen-hero-v1.png"
+            src="/assets/gift/gift-preopen-hero-v2.webp"
             alt="Tada 站在一份珊瑚色礼盒旁，把礼物送到啦"
             width={1086}
             height={1448}
+            unoptimized
             className={styles.preopenHero}
           />
           <PrimaryButton onClick={reveal}>拆开礼物</PrimaryButton>
         </div>
       ) : (
         <div className={styles.receipt}>
-          <ConfettiBurst />
-
-          <h1 className={styles.title}>
+          <ConfettiBurst variant="ending" />
+          <div className={styles.titleArea}>
             <Image
-              src="/assets/gift/gift-receipt-title-v1.png"
-              alt="礼物已经送到啦"
-              width={2094}
-              height={663}
-              className={styles.receiptTitle}
-              priority
+              src="/assets/gift/gift-ending-heading-ornaments-v1.webp"
+              alt=""
+              aria-hidden="true"
+              width={2172}
+              height={724}
+              className={styles.titleOrnaments}
             />
-          </h1>
+            <h1 className={styles.title}>
+              <span className={styles.titleLead}>生日快乐，</span>
+              <span className={styles.titleName}>{recipientName}！</span>
+            </h1>
+          </div>
 
-          <Image
-            src="/assets/gift/tada-gift-receipt-hero-v1.png"
-            alt="Tada 从打开的珊瑚色礼盒中探出头，四周飘着彩纸"
-            width={954}
-            height={713}
-            className={styles.receiptHero}
-          />
+          {portrait && !portraitFailed ? (
+            <div className={styles.portraitPoster}>
+              <Image
+                key={portrait.imageUrl}
+                src={portrait.imageUrl}
+                alt={`${recipientName} 的生日主角海报`}
+                width={720}
+                height={720}
+                unoptimized
+                className={styles.portraitPosterImage}
+                onLoad={onMediaLoad}
+                onError={() => {
+                  setFailedPortraitUrl(portrait.imageUrl);
+                  onMediaError?.();
+                }}
+              />
+            </div>
+          ) : portrait ? (
+            <div className={styles.portraitRecovery} role="status" aria-live="polite">
+              <p>{mediaRecoveryError ?? "主角海报暂时没能打开。"}</p>
+              <button
+                type="button"
+                disabled={mediaRefreshing}
+                onClick={async () => {
+                  if (!onRetryMedia || await onRetryMedia()) setFailedPortraitUrl(undefined);
+                }}
+              >{mediaRefreshing ? "正在恢复…" : "重新加载海报"}</button>
+            </div>
+          ) : (
+            <Image
+              src="/assets/gift/tada-gift-receipt-hero-v2.webp"
+              alt="Tada 从打开的珊瑚色礼盒中探出头，四周飘着彩纸"
+              width={954}
+              height={713}
+              unoptimized
+              className={styles.receiptHero}
+            />
+          )}
+
+          <p className={styles.message}>还有一份礼物，等你打开。</p>
 
           <div className={styles.linkSection}>
-            <p className={styles.linkLabel}>{platform?.kind === "gift" ? "官方送礼页" : "礼物商品页"}</p>
+            <p className={styles.linkLabel}>礼物链接</p>
             {platform ? (
               <a
                 href={platform.url}
@@ -120,7 +176,7 @@ export function GiftReveal({ gift, onReveal, onContinue }: GiftRevealProps) {
                   <PlatformIcon platform={platform.id} />
                 </span>
                 <span className={styles.platformText}>
-                  <strong>{platform.name}</strong>
+                  <strong>{platform.name}{platform.kind === "gift" ? "送礼页" : "商品页"}</strong>
                   <span>{platform.domain}</span>
                 </span>
                 <span className={styles.arrowIcon}>
@@ -140,7 +196,18 @@ export function GiftReveal({ gift, onReveal, onContinue }: GiftRevealProps) {
             )}
           </div>
 
-          <PrimaryButton onClick={onContinue}>收好礼物</PrimaryButton>
+          <div className={styles.actions}>
+            <button type="button" className={styles.textAction} onClick={onReplay}>再看一次</button>
+            {onExitPreview ? <button type="button" className={styles.textAction} onClick={onExitPreview}>回去继续编辑</button> : null}
+          </div>
+          <Image
+            src="/assets/gift/gift-ending-footer-v1.webp"
+            alt=""
+            aria-hidden="true"
+            width={1774}
+            height={887}
+            className={styles.footerOrnaments}
+          />
         </div>
       )}
     </section>

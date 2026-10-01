@@ -17,6 +17,8 @@ import {
   getEarliestMediaExpiry,
   mergeRefreshedMedia,
 } from "@/lib/receiver-media-recovery";
+import { getReceiverSteps } from "./receiver-flow";
+import { WeChatShareGuide } from "./wechat-share-guide";
 
 type ReceiverShellProps = {
   surprise: Surprise | SurprisePreview;
@@ -31,15 +33,10 @@ export function ReceiverShell({ surprise, onExitPreview }: ReceiverShellProps) {
   const refreshInFlight = useRef<Promise<boolean> | null>(null);
   const automaticErrorAttempts = useRef(0);
   const hasGift = hasGiftLink(currentSurprise.gift);
-  const steps: ReceiverStep[] = currentSurprise.unlock.kind === "none"
-    ? hasGift
-      ? ["opening", "memory", "gift", "share"]
-      : ["opening", "memory", "share"]
-    : hasGift
-      ? ["opening", "unlock", "memory", "gift", "share"]
-      : ["opening", "unlock", "memory", "share"];
+  const steps = getReceiverSteps(currentSurprise.unlock.kind !== "none", hasGift);
   const currentIndex = steps.indexOf(step);
   const isPreview = "mode" in currentSurprise && currentSurprise.mode === "preview";
+  const isFindGiftStep = step === "unlock" && currentSurprise.unlock.kind === "find-gift";
   const advance = (expected: ReceiverStep, next: ReceiverStep) => {
     setStep((current) => (current === expected ? next : current));
   };
@@ -136,7 +133,7 @@ export function ReceiverShell({ surprise, onExitPreview }: ReceiverShellProps) {
         </p>
       </header>
 
-      <div className="flex flex-1 items-center py-4">
+      <div className={`flex flex-1 ${isFindGiftStep ? "items-start pt-8 pb-4" : "items-center py-4"}`}>
         {step === "opening" && (
           <Opening
             recipient={currentSurprise.recipient}
@@ -177,8 +174,15 @@ export function ReceiverShell({ surprise, onExitPreview }: ReceiverShellProps) {
         {step === "gift" && hasGift && (
           <GiftReveal
             gift={currentSurprise.gift}
-            onReveal={() => undefined}
-            onContinue={() => advance("gift", "share")}
+            recipientName={currentSurprise.recipient.displayName}
+            portrait={currentSurprise.portrait}
+            onReplay={() => setStep("opening")}
+            onExitPreview={isPreview ? onExitPreview : undefined}
+            onMediaError={isPreview ? undefined : () => void refreshMedia("error")}
+            onMediaLoad={isPreview ? undefined : handleMediaLoad}
+            onRetryMedia={isPreview ? undefined : () => refreshMedia("manual")}
+            mediaRefreshing={mediaRefreshing}
+            mediaRecoveryError={mediaRecoveryError}
           />
         )}
         {step === "share" && (
@@ -196,6 +200,7 @@ export function ReceiverShell({ surprise, onExitPreview }: ReceiverShellProps) {
           />
         )}
       </div>
+      <WeChatShareGuide enabled={!isPreview} />
     </main>
   );
 }

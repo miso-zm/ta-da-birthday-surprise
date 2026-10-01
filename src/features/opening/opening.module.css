@@ -10,14 +10,15 @@
 
 .frame {
   position: relative;
-  width: min(100vw, 430px);
-  height: 100dvh;
+  width: min(100vw, 430px, calc(100dvh * 0.462581));
+  aspect-ratio: 853 / 1844;
+  height: auto;
   overflow: hidden;
   isolation: isolate;
 }
 
 .background {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   user-select: none;
   -webkit-user-drag: none;

@@ -250,7 +250,7 @@
   min-height: 32px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   margin: 9px 1px 7px;
   color: var(--muted);
@@ -283,7 +283,7 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--line) 18%, transparent);
   border-radius: var(--radius-lg);
-  background: var(--paper-warm);
+  background: var(--paper-warm) url("/assets/find-gift/find-gift-room-thumb-v2.avif") center / cover no-repeat;
   box-shadow: var(--shadow-paper);
 }
 
@@ -305,6 +305,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.scene > picture,
+.candleScene > picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .hotspot {
@@ -479,7 +486,7 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--ui-line) 62%, transparent);
   border-radius: var(--radius-lg);
-  background: var(--paper-warm);
+  background: var(--paper-warm) url("/assets/blow-candles/blow-candles-preview-thumb-v2.avif") center / cover no-repeat;
   box-shadow: var(--shadow-paper);
 }
 

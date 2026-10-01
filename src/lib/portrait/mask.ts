@@ -46,7 +46,13 @@ export function normalizeMask(values: Float32Array, edge = MODEL_EDGE): Uint8Cla
   }
   if (max - min < 0.00001) throw new Error("没有识别到清晰主体，请换一张照片。");
   const alpha = new Uint8ClampedArray(values.length);
-  for (let i = 0; i < values.length; i++) alpha[i] = Math.round(255 * (values[i] - min) / (max - min));
+  for (let i = 0; i < values.length; i++) {
+    const confidence = (values[i] - min) / (max - min);
+    // The low-resolution model leaves weak background colour in blurred edges.
+    // Compress uncertainty smoothly instead of turning hair into a hard cut.
+    const edge = Math.max(0, Math.min(1, (confidence - 0.06) / 0.88));
+    alpha[i] = Math.round(255 * edge * edge * (3 - 2 * edge));
+  }
   return alpha;
 }
 

@@ -45,6 +45,7 @@ import {
   saveSenderDraftWithMedia,
 } from "../../lib/sender-portrait-media-storage";
 import { getPublicGiftLink } from "../../lib/gift-link-policy";
+import { limitNickname } from "../../lib/nickname";
 import { TadaCompanion } from "../../components/tada-companion/tada-companion";
 import { PrimaryActionDecoration } from "../../components/primary-action-decoration/primary-action-decoration";
 import { PortraitEditor } from "./portrait-editor";
@@ -302,11 +303,21 @@ type GameKind = "find-gift" | "rps" | "blow-candles" | "none";
 
 function GameVisual({ kind }: { kind: GameKind }) {
   if (kind === "find-gift") {
-    return <img src="/assets/find-gift/find-gift-room.png" alt="" />;
+    return (
+      <picture>
+        <source srcSet="/assets/find-gift/find-gift-room-thumb-v2.avif" type="image/avif" />
+        <img src="/assets/find-gift/find-gift-room.png" alt="" loading="lazy" decoding="async" />
+      </picture>
+    );
   }
 
   if (kind === "blow-candles") {
-    return <img src="/assets/blow-candles/blow-candles-preview.png" alt="" />;
+    return (
+      <picture>
+        <source srcSet="/assets/blow-candles/blow-candles-preview-thumb-v2.avif" type="image/avif" />
+        <img src="/assets/blow-candles/blow-candles-preview.png" alt="" loading="lazy" decoding="async" />
+      </picture>
+    );
   }
 
   if (kind === "rps") {
@@ -724,6 +735,7 @@ export function SenderBuilder({
   const [photoReading, setPhotoReading] = useState(false);
   const [portraitBusy, setPortraitBusy] = useState(false);
   const photoReadInFlight = useRef(false);
+  const nicknameComposing = useRef(false);
   const [photoSlotErrors, setPhotoSlotErrors] = useState<Record<string, string>>({});
   const [brokenPhotoIds, setBrokenPhotoIds] = useState<Set<string>>(() => new Set());
   const [memoryScreen, setMemoryScreen] = useState<MemoryScreen>("choice");
@@ -787,6 +799,7 @@ export function SenderBuilder({
 
   useEffect(() => {
     if (!initialized.current || screen !== "edit") return;
+    if (nicknameComposing.current) return;
 
     setSaveState("saving");
     setSaveError("");
@@ -838,6 +851,34 @@ export function SenderBuilder({
       updatedAt: new Date().toISOString(),
     }));
     setShowErrors(false);
+  }
+
+  function updateRecipientName(value: string) {
+    replaceDraft((previous) => ({
+      ...previous,
+      basics: {
+        ...previous.basics,
+        recipientName: value,
+        openingTitle: `${value || "你"}，生日快乐！`,
+      },
+    }));
+  }
+
+  function updateSenderName(value: string) {
+    replaceDraft((previous) => ({
+      ...previous,
+      basics: {
+        ...previous.basics,
+        senderName: value,
+        openingPrompt: `${value || "你的朋友"} 留了一段想对你说的话，还有一份小礼物，等你亲手打开。`,
+      },
+      card: {
+        ...previous.card,
+        signature: previous.card.signature === previous.basics.senderName
+          ? value
+          : previous.card.signature,
+      },
+    }));
   }
 
   function resumeDraft() {
@@ -1222,10 +1263,11 @@ export function SenderBuilder({
       <main className={styles.welcomeScreen}>
         <section className={styles.welcomeFrame} aria-labelledby="sender-welcome-title">
           <NextImage
-            src="/assets/sender/sender-welcome-bg-v1.png"
+            src="/assets/sender/sender-welcome-bg-v2.webp"
             alt=""
             fill
             priority
+            unoptimized
             sizes="(max-width: 430px) 100vw, 430px"
             className={styles.welcomeBackground}
           />
@@ -1343,50 +1385,33 @@ export function SenderBuilder({
           {currentStep === "basics" ? (
             <>
               <div className={styles.basicsFields}>
-                <Field label="收件人称呼">
+                <Field label="收件人称呼" hint="最多 5 个字">
                   <input
                     value={draft.basics.recipientName}
-                    maxLength={20}
                     autoComplete="off"
+                    onCompositionStart={() => { nicknameComposing.current = true; }}
                     onChange={(event) => {
-                      const nextName = event.target.value;
-                      replaceDraft((previous) => {
-                        return {
-                          ...previous,
-                          basics: {
-                            ...previous.basics,
-                            recipientName: nextName,
-                            openingTitle: `${nextName || "你"}，生日快乐！`,
-                          },
-                        };
-                      });
+                      const composing = nicknameComposing.current || (event.nativeEvent as InputEvent).isComposing;
+                      updateRecipientName(composing ? event.target.value : limitNickname(event.target.value));
+                    }}
+                    onCompositionEnd={(event) => {
+                      nicknameComposing.current = false;
+                      updateRecipientName(limitNickname(event.currentTarget.value));
                     }}
                   />
                 </Field>
-                <Field label="你的称呼">
+                <Field label="你的称呼" hint="最多 5 个字">
                   <input
                     value={draft.basics.senderName}
-                    maxLength={20}
                     autoComplete="off"
+                    onCompositionStart={() => { nicknameComposing.current = true; }}
                     onChange={(event) => {
-                      const nextName = event.target.value;
-                      replaceDraft((previous) => {
-                        return {
-                          ...previous,
-                          basics: {
-                            ...previous.basics,
-                            senderName: nextName,
-                            openingPrompt: `${nextName || "你的朋友"} 留了一段想对你说的话，还有一份小礼物，等你亲手打开。`,
-                          },
-                          card: {
-                            ...previous.card,
-                            signature:
-                              previous.card.signature === previous.basics.senderName
-                                ? nextName
-                                : previous.card.signature,
-                          },
-                        };
-                      });
+                      const composing = nicknameComposing.current || (event.nativeEvent as InputEvent).isComposing;
+                      updateSenderName(composing ? event.target.value : limitNickname(event.target.value));
+                    }}
+                    onCompositionEnd={(event) => {
+                      nicknameComposing.current = false;
+                      updateSenderName(limitNickname(event.currentTarget.value));
                     }}
                   />
                 </Field>
@@ -1445,10 +1470,14 @@ export function SenderBuilder({
                   <legend>选择真正装着惊喜的礼物盒</legend>
                   <p className={styles.giftRoomIntro}>对方会看到同一间房，并在这三只礼物盒中猜答案。</p>
                   <div className={styles.giftRoom}>
-                    <img
-                      src="/assets/find-gift/find-gift-room.png"
-                      alt="温暖房间里有沙发上的绿礼盒、花盆旁的黄礼盒和地毯上的粉礼盒"
-                    />
+                    <picture>
+                      <source srcSet="/assets/find-gift/find-gift-room-v2.avif" type="image/avif" />
+                      <img
+                        src="/assets/find-gift/find-gift-room.png"
+                        alt="温暖房间里有沙发上的绿礼盒、花盆旁的黄礼盒和地毯上的粉礼盒"
+                        decoding="async"
+                      />
+                    </picture>
                     {GIFT_TARGETS.map((target) => (
                       <button
                         key={target.id}

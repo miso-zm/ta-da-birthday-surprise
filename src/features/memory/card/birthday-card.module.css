@@ -25,7 +25,7 @@
 
 .handwriting {
   color: #553c26;
-  font-family: "NaikaiCard", "HanziPen SC", "Klee", "Kaiti SC", "STKaiti", cursive;
+  font-family: "NaikaiCardCommon", "NaikaiCard", "HanziPen SC", "Klee", "Kaiti SC", "STKaiti", cursive;
   font-style: normal;
   font-weight: 300;
   font-synthesis: none;
@@ -107,13 +107,13 @@
 }
 
 .messageLong {
-  font-family: "NaikaiCard", "NaikaiCardDenseFallback", "HanziPen SC", "Klee", "Kaiti SC", "STKaiti", cursive;
+  font-family: "NaikaiCardCommon", "NaikaiCard", "NaikaiCardDenseFallback", "HanziPen SC", "Klee", "Kaiti SC", "STKaiti", cursive;
   font-size: clamp(14px, 4.45cqi, 17px);
   line-height: 1.52;
 }
 
 .messageMaximum {
-  font-family: "NaikaiCard", "NaikaiCardDenseFallback", "HanziPen SC", "Klee", "Kaiti SC", "STKaiti", cursive;
+  font-family: "NaikaiCardCommon", "NaikaiCard", "NaikaiCardDenseFallback", "HanziPen SC", "Klee", "Kaiti SC", "STKaiti", cursive;
   font-size: clamp(12.5px, 3.72cqi, 14.5px);
   line-height: 1.47;
   letter-spacing: 0.005em;

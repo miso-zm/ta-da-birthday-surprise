@@ -227,9 +227,7 @@ export function Scrapbook({
             }}
           >{mediaRefreshing ? "正在恢复…" : "重新加载照片"}</button>
         </div>
-      ) : (
-        <p className={styles.helperText}>每一张照片，都保留了送出时选好的取景。</p>
-      )}
+      ) : null}
 
       <PrimaryButton onClick={onContinue}>继续拆礼物</PrimaryButton>
     </StageCard>

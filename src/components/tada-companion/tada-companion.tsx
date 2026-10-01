@@ -10,7 +10,7 @@ type TadaCompanionProps = {
 export function TadaCompanion({ size = 56, className }: TadaCompanionProps) {
   return (
     <Image
-      src="/assets/tada/tada-companion-guide.png"
+      src="/assets/tada/tada-companion-guide-v2.webp"
       alt=""
       aria-hidden="true"
       width={56}

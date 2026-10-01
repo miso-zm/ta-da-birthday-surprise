@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { stickerGeometry, dilateAlpha, insetSubjectAlpha, applyTornBottomMask } from "./sticker.ts";
 
-test("same displayed size has same 3 CSS-pixel stroke regardless of source resolution", () => {
+test("same displayed size has same visible white stroke regardless of source resolution", () => {
   assert.deepEqual(stickerGeometry(500, 600), stickerGeometry(1500, 1800));
   const g = stickerGeometry(500, 600);
-  assert.equal(g.radius / g.pixelRatio, 3);
-  assert.equal(g.inset / g.pixelRatio, 1);
+  assert.equal(g.radius / g.pixelRatio, 4);
+  assert.equal(g.inset / g.pixelRatio, 2);
   assert.ok(g.padding > g.radius + 3 * g.pixelRatio);
 });
 test("inset covers a one-pixel fringe, preserving centre RGB and source", () => {

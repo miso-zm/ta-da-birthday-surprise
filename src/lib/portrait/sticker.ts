@@ -5,7 +5,7 @@ export function stickerGeometry(width: number, height: number, displayWidth = 28
   const imageWidth = Math.round(width * scale), imageHeight = Math.round(height * scale);
   if (imageHeight > 4096) throw new Error("照片过于狭长，请换一张照片。");
   const padding = Math.ceil(12 * pixelRatio);
-  return { imageWidth, imageHeight, padding, radius: Math.round(3 * pixelRatio), inset: Math.round(pixelRatio), width: imageWidth + padding * 2, height: imageHeight + padding * 2, pixelRatio };
+  return { imageWidth, imageHeight, padding, radius: Math.round(4 * pixelRatio), inset: Math.round(2 * pixelRatio), width: imageWidth + padding * 2, height: imageHeight + padding * 2, pixelRatio };
 }
 
 /** Circular maximum alpha: soft edges remain soft, RGB is never altered. */
@@ -123,7 +123,8 @@ export async function createPortraitSticker(cutout: Blob, options: { displayWidt
     const original = subject.context.getImageData(0, 0, g.width, g.height);
     original.data.set(applyTornBottomMask(original.data, g.width, g.height, Math.round(12 * g.pixelRatio)));
     const alpha = dilateAlpha(original.data, g.width, g.height, g.radius);
-    // Keep the outer contour fixed, but expose warm white ~1 CSS px inside it.
+    // Reveal warm white on both sides of the edge so a soft original fringe
+    // cannot cover the sticker outline on the pale template paper.
     // Use a copy: the original cutout remains available for future editing.
     const inset = insetSubjectAlpha(original.data, g.width, g.height, g.inset);
     original.data.set(inset);
@@ -135,8 +136,8 @@ export async function createPortraitSticker(cutout: Blob, options: { displayWidt
     }
     outline.context.putImageData(image, 0, 0);
     const result = surface(g.width, g.height);
-    result.context.shadowColor = "rgba(43,33,22,0.10)";
-    result.context.shadowBlur = 2 * g.pixelRatio;
+    result.context.shadowColor = "rgba(43,33,22,0.17)";
+    result.context.shadowBlur = 2.5 * g.pixelRatio;
     result.context.shadowOffsetY = g.pixelRatio;
     result.context.drawImage(outline.canvas, 0, 0);
     result.context.shadowColor = "transparent";

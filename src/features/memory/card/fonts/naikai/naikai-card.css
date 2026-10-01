@@ -12,6 +12,47 @@
   unicode-range: U+0000-00FF, U+2000-206F, U+3000-303F, U+FF00-FFEF;
 }
 
+/*
+ * Product copy and common birthday wording use this small first-choice family.
+ * Arbitrary user text continues to fall through to the complete NaikaiCard
+ * ranges below, so rare characters keep the approved handwriting style.
+ */
+@font-face {
+  font-family: "NaikaiCardCommon";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./naikai-card-common-a.woff2") format("woff2");
+  unicode-range: U+3400-4DFF, U+4E00-5FFF;
+}
+
+@font-face {
+  font-family: "NaikaiCardCommon";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./naikai-card-common-b.woff2") format("woff2");
+  unicode-range: U+6000-77FF;
+}
+
+@font-face {
+  font-family: "NaikaiCardCommon";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./naikai-card-common-c.woff2") format("woff2");
+  unicode-range: U+7800-8FFF;
+}
+
+@font-face {
+  font-family: "NaikaiCardCommon";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./naikai-card-common-d.woff2") format("woff2");
+  unicode-range: U+9000-9FFF, U+F900-FAFF;
+}
+
 @font-face {
   font-family: "NaikaiCard";
   font-style: normal;

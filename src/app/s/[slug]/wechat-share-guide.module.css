@@ -1,0 +1,96 @@
+.overlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  padding: max(32px, env(safe-area-inset-top)) 20px 32px;
+  background: rgb(43 33 22 / 76%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  color: #fffdf9;
+}
+
+.content {
+  width: min(100%, 390px);
+  text-align: center;
+}
+
+.illustration {
+  position: relative;
+  width: 220px;
+  height: 150px;
+  margin: 0 auto 8px;
+  color: #fffdf9;
+}
+
+.tada {
+  position: absolute;
+  bottom: 0;
+  left: 12px;
+  width: 106px;
+  height: 106px;
+  object-fit: contain;
+}
+
+.arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.menuIcon {
+  position: absolute;
+  top: 10px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #fffdf9;
+  border-radius: 50%;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.content h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+.content p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.content button {
+  min-width: 148px;
+  min-height: 48px;
+  margin-top: 28px;
+  padding: 9px 22px;
+  border: 1px solid #fffdf9;
+  border-radius: 999px;
+  background: #fffdf9;
+  color: #2b2116;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.content button:focus-visible {
+  outline: 3px solid #fa907b;
+  outline-offset: 4px;
+}
+
+@media (max-height: 568px) {
+  .overlay { padding-top: 16px; }
+  .illustration { height: 130px; }
+  .content button { margin-top: 20px; }
+}

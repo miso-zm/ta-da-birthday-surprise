@@ -19,10 +19,11 @@ export function Opening({ recipient, sender, opening, onOpen }: OpeningProps) {
     >
       <div className={styles.frame}>
         <Image
-          src="/assets/opening/receiver-opening-bg-v3.png"
+          src="/assets/opening/receiver-opening-bg-v4.webp"
           alt=""
           fill
           priority
+          unoptimized
           sizes="(max-width: 430px) 100vw, 430px"
           className={styles.background}
         />

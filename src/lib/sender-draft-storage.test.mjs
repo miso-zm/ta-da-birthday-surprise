@@ -7,6 +7,7 @@ import {
 } from "./sender-portrait-media-storage.ts";
 import { createDefaultSenderDraft, validateSenderDraft, senderDraftToPreview } from "./sender-preview.ts";
 import { validatePublicationInput } from "./persistence/validation.ts";
+import { limitNickname, nicknameLength } from "./nickname.ts";
 
 function memoryStorage(initialValue = null) {
   let value = initialValue;
@@ -66,6 +67,43 @@ test("new drafts and publications do not require a birthday; old drafts remain r
   draft.basics.birthday = "0828";
   assert.equal(loadSenderDraft({ getItem: () => JSON.stringify(draft) }).status, "ready");
   assert.equal(validatePublicationInput(senderDraftToPreview(draft).preview).content.birthday, "0828");
+});
+
+test("new nicknames allow five visible characters but reject six in drafts and publication requests", () => {
+  const draft = createDefaultSenderDraft();
+  draft.basics.recipientName = "小太阳花朵";
+  draft.basics.senderName = "好朋友小兔";
+  assert.equal(validateSenderDraft(draft).basics, undefined);
+  const preview = senderDraftToPreview(draft);
+  assert.equal(preview.ok, true);
+  assert.equal(validatePublicationInput(preview.preview).content.recipient.displayName, "小太阳花朵");
+
+  draft.basics.recipientName = "小太阳花朵呀";
+  assert.match(validateSenderDraft(draft).basics.join(" "), /5 个字/);
+  assert.equal(senderDraftToPreview(draft).ok, false);
+  assert.throws(() => validatePublicationInput({
+    ...preview.preview,
+    recipient: { displayName: "小太阳花朵呀" },
+  }), /Recipient name length is invalid/);
+
+  draft.basics.recipientName = "小太阳花朵";
+  draft.basics.senderName = "好朋友小兔呀";
+  assert.match(validateSenderDraft(draft).basics.join(" "), /5 个字/);
+  assert.throws(() => validatePublicationInput({
+    ...preview.preview,
+    sender: { displayName: "好朋友小兔呀" },
+  }), /Sender name length is invalid/);
+});
+
+test("nickname input counts visible characters and keeps old longer drafts readable", () => {
+  assert.equal(nicknameLength("👨‍👩‍👧‍👦小猫咪呀"), 5);
+  assert.equal(limitNickname("👨‍👩‍👧‍👦小猫咪呀好"), "👨‍👩‍👧‍👦小猫咪呀");
+  const draft = createDefaultSenderDraft();
+  draft.basics.recipientName = "旧版保存的长昵称";
+  const restored = loadSenderDraft({ getItem: () => JSON.stringify(draft) });
+  assert.equal(restored.status, "ready");
+  assert.equal(restored.draft.basics.recipientName, "旧版保存的长昵称");
+  assert.match(validateSenderDraft(restored.draft).basics.join(" "), /5 个字/);
 });
 
 test("denied browser storage returns a recoverable draft state", () => {

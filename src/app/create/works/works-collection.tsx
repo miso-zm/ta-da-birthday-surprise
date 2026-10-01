@@ -7,6 +7,7 @@ import type { SenderDraft } from "@/lib/surprise-contract";
 import type { ManagedPublication } from "@/lib/persistence/types";
 import { getBrowserDraftStorage, loadSenderDraft } from "@/lib/sender-draft-storage";
 import { readPublishedWorks, type PublishedWork } from "@/lib/published-work-storage";
+import { FeedbackToast, useFeedbackToast } from "../feedback-toast";
 import styles from "../collection.module.css";
 
 type Work = PublishedWork & { status: ManagedPublication["status"]; createdAt: string };
@@ -26,7 +27,7 @@ export function WorksCollection() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [retry, setRetry] = useState(0);
-  const [feedback, setFeedback] = useState("");
+  const { notice: feedback, showToast } = useFeedbackToast();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -70,8 +71,8 @@ export function WorksCollection() {
   }, [retry]);
 
   async function copy(work: Work) {
-    try { await navigator.clipboard.writeText(work.shareUrl); setFeedback("链接已复制"); }
-    catch { setFeedback("暂时无法复制，请打开查看页后复制浏览器地址。"); }
+    try { await navigator.clipboard.writeText(work.shareUrl); showToast("链接已复制"); }
+    catch { showToast("复制失败，请打开查看页复制地址", "error"); }
   }
 
   return <main className={styles.page}>
@@ -93,7 +94,7 @@ export function WorksCollection() {
       {error ? <div className={styles.empty}><p role="alert">{error}</p><button className={styles.action} type="button" onClick={() => setRetry((value) => value + 1)}>重新加载</button></div> : null}
     </section>}
     {loading ? <p role="status" className={styles.note}>正在整理你的作品…</p> : null}
-    <p role="status" className={styles.note}>{feedback}</p>
+    <FeedbackToast notice={feedback} />
     {notice ? <p className={styles.note}>{notice}</p> : null}
     <button className={styles.storageNote} type="button" aria-haspopup="dialog" onClick={() => storageDialog.current?.showModal()}>关于保存记录</button>
     <dialog ref={storageDialog} className={styles.storageDialog} aria-labelledby="storage-dialog-title" aria-describedby="storage-dialog-description" onClick={(event) => { if (event.target === event.currentTarget) { const bounds = event.currentTarget.getBoundingClientRect(); if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) event.currentTarget.close(); } }}>

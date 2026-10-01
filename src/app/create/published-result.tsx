@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import styles from "./collection.module.css";
+import { FeedbackToast, useFeedbackToast } from "./feedback-toast";
 import { PrimaryButton } from "@/features/shared/placeholders";
 import type { PublishedSurpriseLinks } from "@/lib/surprise-contract";
 
@@ -13,27 +14,33 @@ export function PublishedResult({
   result: PublishedSurpriseLinks;
   historySaved?: boolean;
 }) {
-  const [status, setStatus] = useState("");
+  const { notice, showToast } = useFeedbackToast();
   const [showLink, setShowLink] = useState(false);
 
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(result.shareUrl);
-      setStatus("已复制");
+      showToast("链接已复制");
     } catch {
       setShowLink(true);
-      setStatus("暂时无法复制，请长按链接复制。");
+      showToast("复制失败，请长按链接复制", "error");
     }
   }
 
   async function shareLink() {
+    if (/MicroMessenger/i.test(navigator.userAgent)) {
+      const sharePage = new URL(result.shareUrl, window.location.href);
+      sharePage.hash = "wechat-share-guide";
+      window.location.assign(sharePage.href);
+      return;
+    }
     if (!navigator.share) return copyLink();
     try {
       await navigator.share({ title: "Ta-da! 生日惊喜", url: result.shareUrl });
-      setStatus("已打开分享面板");
+      showToast("已分享");
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
-        setStatus("暂时无法分享，可以先复制链接。");
+        showToast("分享失败，可以先复制链接", "error");
       }
     }
   }
@@ -60,10 +67,10 @@ export function PublishedResult({
           查看效果
         </a>
         </div>
-        {status ? <p role="status" className={styles.note}>{status}</p> : null}
         {!historySaved ? <p role="status" className={styles.note}>浏览器暂时无法保存作品入口，请保留下方管理页地址。</p> : null}
         <div className={styles.resultFooter}><a href={result.manageUrl}>管理这份心意</a><a href="/create/works">我的作品</a></div>
       </section>
+      <FeedbackToast notice={notice} />
     </main>
   );
 }

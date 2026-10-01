@@ -18,8 +18,40 @@ test("NCHW preprocessing has finite output, original pixels unchanged", () => {
   assert.ok(normalizePortrait(new Uint8ClampedArray([0, 0, 0, 0]), 1)[0] > 2);
 });
 test("mask rejects invalid, constant and non-finite output", () => {
-  assert.deepEqual([...normalizeMask(new Float32Array([0, 1, 0.5, 0.25]), 2)], [0, 255, 128, 64]);
+  assert.deepEqual([...normalizeMask(new Float32Array([0, 1, 0.5, 0.25]), 2)], [0, 255, 128, 31]);
   for (const values of [[0], [1, 1, 1, 1], [0, 1, NaN, 0], [0, 1, Infinity, 0]]) assert.throws(() => normalizeMask(new Float32Array(values), 2));
+});
+test("uncertain model fringe is suppressed without turning the subject edge into a hard cut", () => {
+  const alpha = normalizeMask(new Float32Array([
+    0, 0.04, 0.12, 0.25,
+    0.5, 0.75, 0.9, 1,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+  ]), 4);
+  assert.equal(alpha[1], 0, "low-confidence background should not remain as a tinted halo");
+  assert.ok(alpha[2] < 12, "outer fringe should be nearly transparent");
+  assert.ok(alpha[3] > 0 && alpha[3] < alpha[4], "real soft detail must not be hard-clipped");
+  assert.ok(alpha[6] >= 245, "the body should stay opaque up to its edge");
+  assert.equal(alpha[7], 255);
+});
+test("blurred blue background does not remain visibly tinted after masking", () => {
+  const confidence = new Float32Array([
+    0, 0.12,
+    0.75, 1,
+  ]);
+  const alpha = normalizeMask(confidence, 2);
+  const pixels = new Uint8ClampedArray([
+    50, 110, 180, 255, 50, 110, 180, 255,
+    130, 160, 185, 255, 205, 150, 120, 255,
+  ]);
+  const mask = new Uint8ClampedArray(16);
+  for (let i = 0; i < 4; i++) mask[i * 4] = alpha[i];
+  applyMask(pixels, mask);
+  const fringeOpacity = pixels[7] / 255;
+  const blueOnWarmPaper = Math.round(pixels[6] * fringeOpacity + 249 * (1 - fringeOpacity));
+  assert.ok(blueOnWarmPaper >= 246, "weak blue background should blend into the paper");
+  assert.ok(pixels[11] > 160, "the real subject's soft boundary should remain");
+  assert.equal(pixels[15], 255);
 });
 test("alpha multiplies existing transparency without altering skin colours", () => {
   const rgba = new Uint8ClampedArray([210, 150, 120, 128, 1, 2, 3, 0]);

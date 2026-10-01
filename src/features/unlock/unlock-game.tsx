@@ -230,12 +230,16 @@ function GiftRoom({
 }) {
   return (
     <div className={styles.scene}>
-      <img
-        src="/assets/find-gift/find-gift-room.png"
-        alt="温暖房间里有沙发上的绿礼盒、花盆旁的黄礼盒和地毯上的粉礼盒"
-        className={styles.sceneImage}
-        onError={onAssetError}
-      />
+      <picture>
+        <source srcSet="/assets/find-gift/find-gift-room-v2.avif" type="image/avif" />
+        <img
+          src="/assets/find-gift/find-gift-room.png"
+          alt="温暖房间里有沙发上的绿礼盒、花盆旁的黄礼盒和地毯上的粉礼盒"
+          className={styles.sceneImage}
+          decoding="async"
+          onError={onAssetError}
+        />
+      </picture>
       {giftTargets.map((target) => {
         const isSelected = selectedId === target.id;
         const selectedState = isSelected && state === "wrong"
@@ -305,8 +309,7 @@ function FindGiftGame({
       <h2>{heading}</h2>
       <p className={styles.lead}>{lead}</p>
       <div className={styles.roundRow}>
-        <span>{attempts === 0 ? "还没有猜过" : `已经猜过 ${attempts} 次`}</span>
-        <span className={styles.tries} aria-label={`已完成 ${Math.min(attempts, 3)} 次提示进度`}>
+        <span className={styles.tries} role="img" aria-label={`已猜 ${attempts} 次`}>
           {[1, 2, 3].map((attempt) => (
             <i key={attempt} className={`${styles.tryDot} ${attempts >= attempt ? styles.tryDotUsed : ""}`} />
           ))}
@@ -377,7 +380,7 @@ function FindGiftSuccessState({
       />
       <div className={styles.successPanel} role="status">
         <img
-          src="/assets/gift/tada-gift-reveal-complete-v2.png"
+          src="/assets/gift/tada-gift-reveal-complete-v3.webp"
           alt="Tada 从打开的礼盒里探出身来庆祝"
           className={styles.successArt}
           onError={() => onRuntimeIssue("find-gift-success-asset-failed")}
@@ -409,10 +412,10 @@ const rpsArtwork: Record<RpsChoice, string> = {
 };
 
 const rpsSceneArtwork: Record<RpsOutcome | "waiting", string> = {
-  waiting: "/assets/rps/tada-card-back.png",
-  win: "/assets/rps/tada-card-win.png",
-  draw: "/assets/rps/tada-card-draw.png",
-  lose: "/assets/rps/tada-card-lose.png",
+  waiting: "/assets/rps/tada-card-back-v2.webp",
+  win: "/assets/rps/tada-card-win-v2.webp",
+  draw: "/assets/rps/tada-card-draw-v2.webp",
+  lose: "/assets/rps/tada-card-lose-v2.webp",
 };
 
 function RpsHand({ choice, onError }: { choice: RpsChoice; onError: () => void }) {
@@ -520,18 +523,22 @@ function CandleScene({
       role="img"
       aria-label={sceneLabel}
     >
-      <img
-        src="/assets/blow-candles/blow-candles-preview.png"
-        alt=""
-        className={styles.candleSceneBase}
-        onError={() => onRuntimeIssue("blow-candles-scene-asset-failed")}
-      />
+      <picture>
+        <source srcSet="/assets/blow-candles/blow-candles-preview-v2.avif" type="image/avif" />
+        <img
+          src="/assets/blow-candles/blow-candles-preview.png"
+          alt=""
+          className={styles.candleSceneBase}
+          decoding="async"
+          onError={() => onRuntimeIssue("blow-candles-scene-asset-failed")}
+        />
+      </picture>
       {flamePositions.map((position, index) => {
         const isOut = index < extinguishedCount;
         return (
           <span key={position} className={`${styles.flameAnchor} ${position}`} aria-hidden="true">
             <img
-              src="/assets/blow-candles/flame-sprite.png"
+              src="/assets/blow-candles/flame-sprite-v2.webp"
               alt=""
               className={`${styles.flame} ${isOut ? styles.flameOut : ""}`}
               onError={() => onRuntimeIssue("blow-candles-flame-asset-failed")}

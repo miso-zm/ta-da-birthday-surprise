@@ -11,6 +11,7 @@ import {
   type UnlockConfig,
 } from "./surprise-contract";
 import { getPublicGiftLink } from "./gift-link-policy";
+import { MAX_NICKNAME_LENGTH, nicknameLength } from "./nickname";
 
 export function createDefaultSenderDraft(
   updatedAt = new Date().toISOString(),
@@ -74,11 +75,11 @@ export function validateSenderDraft(
   const recipientName = draft.basics.recipientName.trim();
   const senderName = draft.basics.senderName.trim();
 
-  if (recipientName.length < 1 || recipientName.length > 20) {
-    add("basics", "请填写收礼人的称呼（1–20 个字）。");
+  if (nicknameLength(recipientName) < 1 || nicknameLength(recipientName) > MAX_NICKNAME_LENGTH) {
+    add("basics", "请填写收礼人的称呼（最多 5 个字）。");
   }
-  if (senderName.length < 1 || senderName.length > 20) {
-    add("basics", "请填写你的称呼（1–20 个字）。");
+  if (nicknameLength(senderName) < 1 || nicknameLength(senderName) > MAX_NICKNAME_LENGTH) {
+    add("basics", "请填写你的称呼（最多 5 个字）。");
   }
 
   if (

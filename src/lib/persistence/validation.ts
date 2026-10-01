@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import { getPublicGiftLink } from "../gift-link-policy";
+import { MAX_NICKNAME_LENGTH, nicknameLength } from "../nickname";
 import {
   FIND_GIFT_TARGET_IDS,
   PORTRAIT_TEMPLATE_IDS,
@@ -164,8 +165,14 @@ export function validatePublicationInput(input: unknown): ValidatedPublication {
     };
   }
 
-  const recipientName = text(recipient.displayName, "Recipient name", 1, 20);
-  const senderName = text(sender.displayName, "Sender name", 1, 20);
+  const recipientName = text(recipient.displayName, "Recipient name", 1, 100);
+  const senderName = text(sender.displayName, "Sender name", 1, 100);
+  if (nicknameLength(recipientName) > MAX_NICKNAME_LENGTH) {
+    throw new PersistenceError("bad-request", "Recipient name length is invalid.");
+  }
+  if (nicknameLength(senderName) > MAX_NICKNAME_LENGTH) {
+    throw new PersistenceError("bad-request", "Sender name length is invalid.");
+  }
   const birthday = root.birthday === undefined ? undefined : text(root.birthday, "Birthday", 4, 4);
   if (birthday !== undefined && !validBirthday(birthday)) {
     throw new PersistenceError("bad-request", "Birthday is invalid.");
