@@ -2,6 +2,7 @@
 
 import { Check } from "@phosphor-icons/react";
 import NextImage from "next/image";
+import type { StaticImageData } from "next/image";
 import {
   useEffect,
   useId,
@@ -47,6 +48,8 @@ import { getPublicGiftLink } from "../../lib/gift-link-policy";
 import { TadaCompanion } from "../../components/tada-companion/tada-companion";
 import { PrimaryActionDecoration } from "../../components/primary-action-decoration/primary-action-decoration";
 import { PortraitEditor } from "./portrait-editor";
+import creamWishesArtwork from "../memory/card/assets/cream-wishes-background.png";
+import letterCardArtwork from "../memory/card/assets/letter-card-background.png";
 import { countDiscardedScrapbookPhotos } from "./scrapbook-template-change";
 import {
   type SenderMemoryScreen,
@@ -101,8 +104,8 @@ const STEP_META: Record<SenderStep, { title: string; intro: string }> = {
 };
 
 const CARD_TEMPLATES = [
-  { id: "coral-birthday", name: "火漆信封卡", description: "热闹、温暖、适合好友" },
-  { id: "cream-wishes", name: "奶油小花卡", description: "安静、柔软、留白更多" },
+  { id: "coral-birthday", name: "火漆信封卡", description: "热闹、温暖、适合好友", artwork: letterCardArtwork },
+  { id: "cream-wishes", name: "奶油小花卡", description: "安静、柔软、留白更多", artwork: creamWishesArtwork },
 ] as const;
 
 const SCRAPBOOK_TEMPLATES = [
@@ -259,17 +262,19 @@ function ChoiceCard({
   selected,
   title,
   description,
+  thumbnail,
   onClick,
 }: {
   selected: boolean;
   title: string;
   description: string;
+  thumbnail?: StaticImageData;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
-      className={`${styles.choiceCard} ${selected ? styles.choiceCardSelected : ""}`}
+      className={`${styles.choiceCard} ${thumbnail ? styles.cardTemplateChoice : ""} ${selected ? styles.choiceCardSelected : ""}`}
       aria-pressed={selected}
       onClick={onClick}
     >
@@ -280,6 +285,11 @@ function ChoiceCard({
           </svg>
         ) : null}
       </span>
+      {thumbnail ? (
+        <span className={styles.cardTemplateThumb} aria-hidden="true">
+          <NextImage src={thumbnail} alt="" fill sizes="64px" draggable={false} />
+        </span>
+      ) : null}
       <span>
         <strong>{title}</strong>
         <small>{description}</small>
@@ -1514,6 +1524,7 @@ export function SenderBuilder({
                           selected={draft.card.templateId === template.id}
                           title={template.name}
                           description={template.description}
+                          thumbnail={template.artwork}
                           onClick={() => replaceDraft((previous) => ({
                             ...previous,
                             card: { ...previous.card, templateId: template.id },
@@ -1609,8 +1620,7 @@ export function SenderBuilder({
               </section>
 
               <label className={styles.scrapbookNote}>
-                <span className={styles.sectionKicker}>共同说明（可选）</span>
-                <span className={styles.noteTitle}>给这一页留一句话</span>
+                <span className={styles.noteTitle}>给这一页留句话（选填）</span>
                 <textarea
                   value={draft.scrapbook.description}
                   maxLength={SCRAPBOOK_DESCRIPTION_MAX_LENGTH}
