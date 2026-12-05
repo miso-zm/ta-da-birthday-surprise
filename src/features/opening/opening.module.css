@@ -50,22 +50,22 @@
 
 .openButton {
   position: absolute;
-  top: 75%;
-  left: 19.5%;
-  width: 61%;
-  height: clamp(58px, 16vw, 64px);
+  top: 75.5%;
+  left: 23%;
+  width: 54%;
+  height: var(--btn-height-lg);
   margin: 0;
   padding: 0;
   overflow: hidden;
   isolation: isolate;
   cursor: pointer;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: var(--coral-action);
-  box-shadow: 0 6px 14px rgb(161 84 66 / 16%);
+  box-shadow: var(--btn-shadow-primary);
   color: var(--on-dark);
   font: inherit;
-  font-size: clamp(20px, 5.7vw, 24px);
+  font-size: clamp(16px, 4.4vw, 18px);
   font-weight: var(--font-weight-bold);
   animation: button-arrive 460ms ease-out 360ms both;
   transition: transform 110ms ease;
@@ -75,7 +75,7 @@
 .buttonLabel {
   position: relative;
   z-index: 2;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 .openButton:active {
