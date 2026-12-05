@@ -17,7 +17,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #f9f3f0;
+  background: #faf5ef;
 }
 
 .welcomeFrame {
@@ -37,7 +37,7 @@
 
 .welcomeButton {
   position: absolute;
-  top: 76.6%;
+  top: 72.5%;
   left: 21%;
   width: 58%;
   height: 56px;
@@ -69,7 +69,7 @@
 
 .worksEntry {
   position: absolute;
-  top: 84.5%;
+  top: 81.2%;
   left: 25%;
   width: 50%;
   min-height: 44px;
