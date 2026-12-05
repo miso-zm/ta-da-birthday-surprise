@@ -12,29 +12,40 @@
 .workCard h2, .empty h2 { margin: 12px 0 8px; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
 .workCard p, .empty p { font-size: 14px; line-height: 1.7; color: var(--color-ink); }
 .badge { display: inline-flex; padding: 4px 10px; border-radius: 12px; background: color-mix(in srgb, var(--color-mint) 18%, white); font-size: 12px; color: var(--color-ink); }
-.action { display: flex; min-height: 50px; align-items: center; justify-content: center; border-radius: 999px; background: var(--color-coral-action); color: var(--color-on-dark); font-weight: 700; margin-top: 22px; width: 100%; cursor: pointer; }
+.action { display: flex; min-height: var(--btn-height-lg); align-items: center; justify-content: center; border-radius: 999px; background: var(--color-coral-action); color: var(--color-on-dark); box-shadow: var(--btn-shadow-primary); font-size: var(--btn-font-lg); font-weight: 700; margin-top: 22px; width: 100%; cursor: pointer; }
 .workActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.workActions a, .workActions button { display: flex; align-items: center; justify-content: center; padding: 0 14px; min-height: 44px; border: 1px solid var(--color-line); border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.workActions a, .workActions button { display: flex; align-items: center; justify-content: center; padding: 0 14px; min-height: var(--btn-height-md); border: 1px solid var(--color-line); border-radius: 999px; font-size: var(--btn-font-md); font-weight: 600; cursor: pointer; }
 .note { font-size: 12px; line-height: 1.8; color: var(--color-ink); margin-top: 16px; }
 .note:empty { display: none; }
 .page a:focus-visible, .page button:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
-.page { padding: 16px 22px 32px; }
-.header { align-items: center; margin-bottom: 28px; font-size: 13px; }
-.header a { gap: 6px; }
+.page { padding: 16px 20px 32px; }
+.header { align-items: center; margin-bottom: 20px; font-size: 14px; font-weight: var(--font-weight-medium); }
+.header a { gap: 6px; text-decoration: none; transition: background-color 150ms ease, transform 120ms ease; }
+.header a:active { transform: scale(0.97); }
 .header svg { flex-shrink: 0; }
-.createLink { padding: 0 14px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); }
-.collectionHeading { position: relative; justify-content: space-between; min-height: 146px; padding: 18px; margin-bottom: 22px; border-radius: 8px 28px 28px 28px; background: var(--color-on-dark); border: 1px solid var(--color-line); box-shadow: 0 5px 0 color-mix(in srgb, var(--color-line) 45%, transparent); }
-.collectionHeading::before { content: ""; position: absolute; width: 54px; height: 15px; top: -7px; left: 22px; transform: rotate(-5deg); background: color-mix(in srgb, var(--color-mint) 55%, transparent); }
-.headingCopy { position: relative; z-index: 1; min-width: 0; }
-.collectionHeading h1 { font-size: 30px; line-height: 1.3; }
-.collectionHeading p { margin-top: 8px; font-size: 13px; }
-.companion { position: relative; align-self: center; flex-shrink: 0; width: 116px; height: 100px; margin: 0 -6px 0 -8px; }
-.companion img { position: absolute; left: 0; top: 50%; transform: translateY(-50%) scale(1.22); transform-origin: center; }
-.tabs { border-radius: 0; padding: 0; background: transparent; border-bottom: 1px solid var(--color-line); gap: 24px; margin-bottom: 24px; }
-.tabs button { flex: 0 1 auto; padding: 0 10px 10px; border-radius: 0; font-size: 16px; position: relative; color: var(--color-ink); }
+.backLink { margin-left: -6px; padding: 0 10px 0 6px; border-radius: var(--radius-round); color: var(--color-ink); }
+.backLink:hover { background: color-mix(in srgb, var(--color-ink-muted) 10%, transparent); }
+.createLink { min-height: 40px; padding: 0 14px; border: 1px solid var(--color-line); border-radius: var(--radius-round); background: var(--color-surface); box-shadow: 0 2px 10px rgb(91 70 54 / 5%); color: var(--color-ink-strong); }
+.createLink:hover { background: var(--paper-warm); }
+.collectionHeading { position: relative; overflow: hidden; justify-content: space-between; min-height: 138px; padding: 20px 16px 20px 20px; margin-bottom: 22px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--color-surface) 0%, var(--paper-warm) 100%); border: 1px solid var(--color-line); box-shadow: var(--shadow-card); }
+.collectionHeading::after { content: ""; position: absolute; right: -12px; bottom: -28px; width: 152px; height: 152px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--coral) 13%, transparent) 0%, transparent 72%); pointer-events: none; }
+.headingCopy { position: relative; z-index: 1; min-width: 0; flex: 1; }
+.collectionHeading h1 { margin: 0; font-size: 26px; line-height: 1.25; letter-spacing: -0.02em; color: var(--color-ink-strong); }
+.collectionHeading p { margin-top: 6px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.statsRow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.statPill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--color-line); border-radius: var(--radius-round); background: rgb(255 253 249 / 90%); color: var(--color-ink); font-size: 11px; font-weight: var(--font-weight-medium); line-height: 1.3; }
+.statDotDraft, .statDotPublished { display: block; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.statDotDraft { background: var(--coral); }
+.statDotPublished { background: var(--color-mint); }
+.companion { position: relative; z-index: 1; align-self: center; flex-shrink: 0; width: 122px; height: 96px; display: grid; place-items: center; }
+.companion img { display: block; width: 122px; height: auto; object-fit: contain; }
+.sparkleTop { position: absolute; top: -2px; left: 4px; color: var(--color-yellow); pointer-events: none; }
+.sparkleBottom { position: absolute; right: 2px; bottom: 4px; color: var(--color-mint); pointer-events: none; }
+.tabs { border-radius: 0; padding: 0; background: transparent; border-bottom: 1px solid var(--color-line); gap: 24px; margin-bottom: 20px; }
+.tabs button { flex: 0 1 auto; padding: 0 10px 10px; border-radius: 0; font-size: 15px; position: relative; color: var(--muted); }
 .tabs button[aria-selected="true"] { background: transparent; box-shadow: none; color: var(--color-ink-strong); }
 .tabs button[aria-selected="true"]::after { content: ""; position: absolute; height: 3px; bottom: -1px; left: 6px; right: 6px; border-radius: 999px; background: var(--color-coral-action); }
-.workCard { position: relative; padding: 20px; border-radius: 20px; border: 1px solid var(--color-line); box-shadow: 0 6px 18px color-mix(in srgb, var(--color-line) 28%, transparent); }
+.workCard { position: relative; padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--color-line); box-shadow: var(--shadow-card); }
 .workTop { display: flex; align-items: center; gap: 14px; }
 .workCopy { min-width: 0; flex: 1; }
 .workCard h2 { font-size: 18px; margin: 0 0 6px; line-height: 1.5; }

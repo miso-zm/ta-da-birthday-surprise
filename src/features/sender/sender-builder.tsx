@@ -83,20 +83,20 @@ import styles from "./sender-builder.module.css";
 
 const STEP_META: Record<SenderStep, { title: string; intro: string }> = {
   basics: {
-    title: "这份惊喜想送给谁？",
-    intro: "填好双方称呼，Ta-da! 会把开场准备好。",
+    title: "这份惊喜送给谁？",
+    intro: "",
   },
   unlock: {
-    title: "想怎么打开这份惊喜？",
-    intro: "选一种轻松玩法；不想玩游戏，也可以直接送达。",
+    title: "选一个开场玩法",
+    intro: "",
   },
   memory: {
     title: "贺卡还是一页手帐？",
     intro: "",
   },
   gift: {
-    title: "还要准备一份小礼物吗？",
-    intro: "没有也没关系，生日卡或手帐本身就是一份礼物。",
+    title: "要附带一份礼物吗？",
+    intro: "",
   },
   publish: {
     title: "确认并发布",
@@ -461,7 +461,7 @@ function BottomSheet({
       >
         <header className={styles.sheetHeader}>
           <div>
-            <p>{eyebrow}</p>
+            {eyebrow ? <p>{eyebrow}</p> : null}
             <h2 id={titleId}>{title}</h2>
           </div>
           <button type="button" className={styles.sheetCloseButton} onClick={onClose}>
@@ -1294,27 +1294,38 @@ export function SenderBuilder({
 
   if (screen === "recover" && recoverableDraft) {
     const incomplete = getFirstIncompleteSenderStep(recoverableDraft);
+    const currentStepNumber = stepIndex(incomplete) + 1;
     return (
       <main className={styles.centeredScreen}>
-        <section className={styles.recoveryCard} aria-labelledby="recovery-title">
-          <TadaMessage message="上次留下的心意，我已经替你收好啦。" />
-          <p className={styles.eyebrow}>上次的惊喜还在这里</p>
-          <h1 id="recovery-title">要继续完成它吗？</h1>
-          <p className={styles.recoveryCopy}>
-            给 <strong>{recoverableDraft.basics.recipientName || "朋友"}</strong> 的惊喜，
-            上次保存于 {formatSavedTime(recoverableDraft.updatedAt)}。
-          </p>
-          <p className={styles.progressNote}>
-            从第 {stepIndex(incomplete) + 1} 步继续
-          </p>
-          <button type="button" className={styles.primaryButton} onClick={resumeDraft}>
-            <span className={styles.primaryButtonLabel}>继续编辑</span>
-          </button>
-          <button type="button" className={styles.textButton} onClick={startFresh}>
-            不用了，重新开始
-          </button>
-          <a href="/create/works" className={styles.recoveryWorksEntry}>我的作品</a>
-        </section>
+        <div className={styles.recoveryShell}>
+          <section className={styles.recoveryCard} aria-labelledby="recovery-title">
+            <div className={styles.recoveryHero} aria-hidden="true">
+              <NextImage
+                src="/assets/gift/tada-gift-receipt-hero-v2.webp"
+                alt=""
+                width={140}
+                height={105}
+                unoptimized
+                className={styles.recoveryTada}
+              />
+            </div>
+            <h1 id="recovery-title" className={styles.recoveryTitle}>
+              继续给 {recoverableDraft.basics.recipientName || "朋友"} 的惊喜？
+            </h1>
+            <p className={styles.recoveryMeta}>
+              第 {currentStepNumber}/{SENDER_STEPS.length} 步 · {formatSavedTime(recoverableDraft.updatedAt)} 保存
+            </p>
+            <div className={styles.recoveryActions}>
+              <button type="button" className={styles.primaryButton} onClick={resumeDraft}>
+                <span className={styles.primaryButtonLabel}>继续编辑</span>
+              </button>
+              <button type="button" className={styles.recoverySecondary} onClick={startFresh}>
+                重新开始
+              </button>
+            </div>
+          </section>
+          <a href="/create/works" className={styles.recoveryWorksEntry}>查看我的作品</a>
+        </div>
       </main>
     );
   }
@@ -1323,8 +1334,8 @@ export function SenderBuilder({
   const isMemoryComposer = usesMemoryComposerLayout(currentStep, memoryScreen);
   const meta = currentStep === "memory" && memoryScreen === "portrait"
       ? {
-          title: `让 ${draft.basics.recipientName || "TA"} 成为生日主角`,
-          intro: "上传一张照片制作最后一页海报，也可以直接跳过。",
+          title: `让 ${draft.basics.recipientName || "TA"} 成为主角`,
+          intro: "选一张照片做成结尾海报，也可跳过。",
         }
     : STEP_META[currentStep];
   const selectedScrapbookTemplate = SCRAPBOOK_TEMPLATES.find(
@@ -1423,13 +1434,13 @@ export function SenderBuilder({
           {currentStep === "unlock" ? (
             <>
               <fieldset className={styles.fieldset}>
-                <legend>选择小游戏</legend>
+                <legend className={styles.srOnly}>选择开场玩法</legend>
                 <div className={styles.choiceGrid}>
                   <GameChoiceCard
                     kind="find-gift"
                     selected={draft.unlock.kind === "find-gift"}
                     title="找礼物"
-                    description="在小房间里找出藏好的礼物"
+                    description="在房间里找出藏好的礼盒"
                     onClick={() => replaceDraft((previous) => ({
                       ...previous,
                       unlock: { kind: "find-gift", targetId: "sofa-box" },
@@ -1439,14 +1450,14 @@ export function SenderBuilder({
                     kind="rps"
                     selected={draft.unlock.kind === "rps"}
                     title="剪刀石头布"
-                    description="和 Tada 猜一拳，最晚第三轮就能过关"
+                    description="和 Tada 猜拳过关"
                     onClick={() => replaceDraft((previous) => ({ ...previous, unlock: { kind: "rps" } }))}
                   />
                   <GameChoiceCard
                     kind="blow-candles"
                     selected={draft.unlock.kind === "blow-candles"}
                     title="吹蜡烛"
-                    description="对着麦克风吹一吹，也能按住按钮完成"
+                    description="吹灭蛋糕上的蜡烛"
                     onClick={() => replaceDraft((previous) => ({
                       ...previous,
                       unlock: { kind: "blow-candles" },
@@ -1456,7 +1467,7 @@ export function SenderBuilder({
                     kind="none"
                     selected={draft.unlock.kind === "none"}
                     title="直接送达"
-                    description="跳过小游戏，直接送出心意和礼物"
+                    description="跳过游戏，直接看心意"
                     onClick={() => replaceDraft((previous) => ({
                       ...previous,
                       unlock: { kind: "none" },
@@ -1467,8 +1478,7 @@ export function SenderBuilder({
 
               {draft.unlock.kind === "find-gift" ? (
                 <fieldset className={styles.fieldset}>
-                  <legend>选择真正装着惊喜的礼物盒</legend>
-                  <p className={styles.giftRoomIntro}>对方会看到同一间房，并在这三只礼物盒中猜答案。</p>
+                  <legend>藏在哪只礼盒里？</legend>
                   <div className={styles.giftRoom}>
                     <picture>
                       <source srcSet="/assets/find-gift/find-gift-room-v2.avif" type="image/avif" />
@@ -1502,32 +1512,22 @@ export function SenderBuilder({
                     ))}
                   </div>
                   <p className={styles.giftRoomSelection} aria-live="polite">
-                    已选择：{GIFT_TARGETS.find((target) => target.id === selectedGiftTargetId)?.name}
+                    已选：{GIFT_TARGETS.find((target) => target.id === selectedGiftTargetId)?.name}
                   </p>
                 </fieldset>
-              ) : (
-                <TadaMessage
-                  message={
-                    draft.unlock.kind === "rps" || draft.unlock.kind === "blow-candles"
-                      ? "选好就行，不需要再填写别的内容。"
-                      : draft.unlock.kind === "none"
-                        ? "对方打开后，会直接看到你准备的心意。"
-                        : "先选一个地方，把礼物藏进去吧。"
-                  }
-                />
-              )}
+              ) : null}
             </>
           ) : null}
 
           {currentStep === "memory" && memoryScreen === "choice" ? (
             <>
               <fieldset className={styles.fieldset}>
-                <legend>选择一种心意内容</legend>
+                <legend className={styles.srOnly}>选择心意内容</legend>
                 <div className={`${styles.choiceGrid} ${styles.memoryChoiceGrid}`}>
                   <ChoiceCard
                     selected={draft.memoryKind === "card"}
                     title="普通贺卡"
-                    description="选一张卡片，写下想对对方说的话"
+                    description="写一段祝福送给 TA"
                     onClick={() => replaceDraft((previous) => ({
                       ...previous,
                       memoryKind: "card",
@@ -1536,7 +1536,7 @@ export function SenderBuilder({
                   <ChoiceCard
                     selected={draft.memoryKind === "scrapbook"}
                     title="一页手帐"
-                    description="用 1–3 张照片，留住一段回忆"
+                    description="放 1–3 张照片留住回忆"
                     onClick={chooseScrapbook}
                   />
                 </div>
@@ -1562,7 +1562,7 @@ export function SenderBuilder({
                       ))}
                     </div>
                   </fieldset>
-                  <Field label="想对对方说的话" hint={`${draft.card.message.length}/200，至少 10 字`}>
+                  <Field label="祝福正文" hint={`${draft.card.message.length}/200`}>
                     <textarea
                       value={draft.card.message}
                       minLength={10}
@@ -1685,12 +1685,12 @@ export function SenderBuilder({
           {currentStep === "gift" ? (
             <>
               <fieldset className={styles.fieldset}>
-                <legend>选择礼物安排</legend>
+                <legend className={styles.srOnly}>是否附带礼物</legend>
                 <div className={styles.choiceGrid}>
                   <ChoiceCard
                     selected={draft.gift.kind === "none"}
-                    title="这次只送生日贺卡"
-                    description="不加额外礼物，直接把这份生日卡或手帐送给 TA"
+                    title="暂不附带"
+                    description="直接送出贺卡或手帐"
                     onClick={() => {
                       setGiftInput("");
                       replaceDraft((previous) => ({
@@ -1701,8 +1701,8 @@ export function SenderBuilder({
                   />
                   <ChoiceCard
                     selected={draft.gift.kind === "link"}
-                    title="还有一份小礼物"
-                    description="粘贴淘宝或京东送礼后复制的内容"
+                    title="附带礼物链接"
+                    description="粘贴淘宝或京东送礼链接"
                     onClick={() => {
                       setGiftInput("");
                       replaceDraft((previous) => ({
@@ -1716,7 +1716,7 @@ export function SenderBuilder({
 
               {draft.gift.kind === "link" ? (
                 <>
-                  <Field label="礼物链接" hint="可直接粘贴平台复制的整段内容，Ta-da! 会自动提取链接">
+                  <Field label="礼物链接" hint="支持粘贴淘宝 / 京东整段送礼分享，自动提取链接">
                     <textarea
                       rows={3}
                       inputMode="url"
@@ -1737,9 +1737,9 @@ export function SenderBuilder({
                     />
                   </Field>
                   {giftInput.trim() && !getPublicGiftLink(giftInput) ? (
-                    <p className={styles.notice} role="alert">没有识别到唯一可用的淘宝或京东送礼链接，请检查后继续编辑。</p>
+                    <p className={styles.notice} role="alert">未识别到可用的淘宝或京东送礼链接，请检查后再试。</p>
                   ) : null}
-                  <TadaMessage message="淘宝提取码请另行发给 TA；送礼链接可能由最先打开的人领取。" />
+                  <TadaMessage message="淘宝提取码请另行发给 TA。" />
                 </>
               ) : null}
             </>
@@ -1749,7 +1749,7 @@ export function SenderBuilder({
             <>
               <section className={styles.summaryCard} aria-label="惊喜内容摘要">
                 <h2>{draft.basics.recipientName || "你"}，生日快乐！</h2>
-                <p>给 {draft.basics.recipientName} · 来自 {draft.basics.senderName}</p>
+                <p>来自 {draft.basics.senderName}</p>
                 <dl>
                   <div><dt>惊喜玩法</dt><dd>{draft.unlock.kind === "find-gift" ? "找礼物" : draft.unlock.kind === "rps" ? "剪刀石头布" : draft.unlock.kind === "blow-candles" ? "吹蜡烛" : "直接送达"}</dd></div>
                   <div>
@@ -1822,7 +1822,7 @@ export function SenderBuilder({
 
       {openSheet === "template" ? (
         <BottomSheet
-          eyebrow="固定 3:4 版式"
+          eyebrow=""
           title="选择手帐版式"
           onClose={() => {
             setOpenSheet(null);

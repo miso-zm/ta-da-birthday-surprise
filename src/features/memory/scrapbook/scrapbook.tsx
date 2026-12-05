@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- D-044 is a layered poster and Preview photos may be browser-local data URLs. */
 import { useState, type CSSProperties } from "react";
+import { preload } from "react-dom";
 import type {
   ScrapbookContent,
   ScrapbookSlot,
@@ -31,7 +32,8 @@ import twoOuterDoodles from "./assets/d044/two/outer-doodles-stars.webp";
 import twoPhotoFrames from "./assets/d044/two/photo-frames.webp";
 import twoPhotoMaskOne from "./assets/d044/two/photo-slot-1-mask.png";
 import twoPhotoMaskTwo from "./assets/d044/two/photo-slot-2-mask.png";
-import tadaPosterCompanion from "./assets/tada-poster-companion.png";
+import posterEdgeMask from "./assets/poster-torn-edge-mask-v2.webp";
+import tadaPosterCompanion from "./assets/tada-poster-companion-v2.webp";
 import {
   getImageFailureKey,
   getPhotoTransformStyle,
@@ -41,6 +43,7 @@ import styles from "./scrapbook.module.css";
 
 type ScrapbookProps = {
   scrapbook: ScrapbookContent;
+  continueLabel?: string;
   onContinue: () => void;
   onMediaError?: () => void;
   onMediaLoad?: () => void;
@@ -116,6 +119,32 @@ const TEMPLATE_CONFIG = {
   }
 >;
 
+const posterMaskUrl = `url("${posterEdgeMask.src}")`;
+
+export function preloadScrapbook(scrapbook: ScrapbookContent, includePhotos: boolean) {
+  const { assets, geometry } = TEMPLATE_CONFIG[scrapbook.templateId];
+  const layers = [
+    assets.background,
+    assets.frames,
+    assets.foreground,
+    assets.outerDoodles,
+    assets.descriptionPaper,
+  ];
+  if (scrapbook.templateId === "one-photo") layers.push(tadaPosterCompanion);
+  for (const layer of layers) preload(layer.src, { as: "image", fetchPriority: "low" });
+  // CSS mask requests use anonymous CORS, so their preload must use the same mode.
+  for (const mask of [posterEdgeMask, ...assets.masks]) {
+    preload(mask.src, { as: "image", crossOrigin: "anonymous", fetchPriority: "low" });
+  }
+
+  for (let index = 0; index < geometry.length; index++) {
+    const photo = scrapbook.slots[index]?.imageUrl;
+    if (!photo || includePhotos) {
+      preload(photo || placeholderPaper.src, { as: "image", fetchPriority: "low" });
+    }
+  }
+}
+
 function layerStyle(maskUrl: string): CSSProperties {
   return {
     maskImage: `url("${maskUrl}")`,
@@ -139,6 +168,7 @@ function photoStyle(slot: ScrapbookSlot | undefined, geometry: SlotGeometry): CS
 
 export function Scrapbook({
   scrapbook,
+  continueLabel = "继续拆礼物",
   onContinue,
   onMediaError,
   onMediaLoad,
@@ -160,6 +190,7 @@ export function Scrapbook({
       <div className={styles.posterMount}>
         <article
           className={styles.poster}
+          style={{ maskImage: posterMaskUrl, WebkitMaskImage: posterMaskUrl }}
           aria-label={`${template.label}回忆手帐，共 ${template.geometry.length} 个照片位`}
         >
           <img className={`${styles.layer} ${styles.backgroundLayer}`} src={template.assets.background.src} alt="" aria-hidden="true" />
@@ -229,7 +260,7 @@ export function Scrapbook({
         </div>
       ) : null}
 
-      <PrimaryButton onClick={onContinue}>继续拆礼物</PrimaryButton>
+      <PrimaryButton onClick={onContinue}>{continueLabel}</PrimaryButton>
     </StageCard>
   );
 }

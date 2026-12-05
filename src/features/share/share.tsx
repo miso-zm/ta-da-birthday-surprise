@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import type { GiftContent, PortraitPosterContent } from "@/lib/surprise-contract";
 import { getPublicGiftLink } from "@/lib/gift-link-policy";
@@ -35,9 +36,34 @@ export function Share({
   const giftLink = gift.kind === "link" ? getPublicGiftLink(gift.externalUrl) : null;
   const [failedPortraitUrl, setFailedPortraitUrl] = useState<string>();
   const portraitFailed = Boolean(portrait && failedPortraitUrl === portrait.imageUrl);
+  const endingTheme = portrait?.templateId === "blue" ? "blue" : "warm";
+  const headingOrnamentSrc = endingTheme === "blue"
+    ? "/assets/gift/gift-ending-heading-ornaments-blue-v1.webp"
+    : "/assets/gift/gift-ending-heading-ornaments-v1.webp";
+  const footerOrnamentSrc = endingTheme === "blue"
+    ? "/assets/gift/gift-ending-footer-blue-v1.webp"
+    : "/assets/gift/gift-ending-footer-v1.webp";
+
   return (
-    <section className={styles.ending} aria-labelledby="birthday-ending-title">
-      <ConfettiBurst variant="ending" />
+    <section className={styles.ending} data-theme={endingTheme} aria-labelledby="birthday-ending-title">
+      <ConfettiBurst variant="ending" theme={endingTheme} />
+      <div className={styles.titleArea}>
+        <Image
+          src={headingOrnamentSrc}
+          alt=""
+          aria-hidden="true"
+          width={2172}
+          height={724}
+          unoptimized
+          className={styles.titleOrnaments}
+        />
+        <span className={styles.titleKicker} aria-hidden="true">HAPPY BIRTHDAY</span>
+        <h1 id="birthday-ending-title" className={styles.title}>
+          <span className={styles.titleLead}>生日快乐，</span>
+          <span className={styles.titleName}>{recipientName}！</span>
+        </h1>
+      </div>
+
       {portrait && !portraitFailed ? (
         <div className={styles.portraitPoster}>
           <Image
@@ -46,6 +72,7 @@ export function Share({
             alt={`${recipientName} 的生日主角海报`}
             width={720}
             height={720}
+            loading="eager"
             unoptimized
             className={styles.portraitPosterImage}
             onLoad={onMediaLoad}
@@ -64,27 +91,50 @@ export function Share({
             onClick={async () => {
               if (!onRetryMedia || await onRetryMedia()) setFailedPortraitUrl(undefined);
             }}
-          >{mediaRefreshing ? "正在恢复…" : "重新加载海报"}</button>
+          >
+            {mediaRefreshing ? "正在恢复…" : "重新加载海报"}
+          </button>
         </div>
       ) : (
-        <div className={styles.illustration}>
-          <div className={styles.confetti} aria-hidden="true">
-            {Array.from({ length: 8 }, (_, i) => <span key={i} />)}
-          </div>
-          <Image src="/assets/gift/tada-collection-cutout-v1.png" alt="Tada 从礼盒里开心地蹦出来，彩纸庆祝生日" width={260} height={200} className={styles.tada} />
-        </div>
+        <Image
+          src="/assets/gift/tada-gift-receipt-hero-v2.webp"
+          alt="Tada 从打开的珊瑚色礼盒中探出头，四周飘着彩纸"
+          width={954}
+          height={713}
+          unoptimized
+          className={styles.receiptHero}
+        />
       )}
-      <h1 id="birthday-ending-title" className={styles.title}>生日快乐，{recipientName}！</h1>
-      <p className={styles.message}>愿这份心意，<br />陪你开启开心的新一岁。</p>
+
+      <p className={styles.message}>
+        愿这份心意，陪你开启开心的新一岁。
+      </p>
+
       <div className={styles.actions}>
         {giftLink ? (
           <a className={styles.giftLink} href={giftLink.url} target="_blank" rel="noopener noreferrer">
             {giftLink.kind === "gift" ? "打开送礼页" : "查看商品页"}
           </a>
         ) : null}
-        <button type="button" className={styles.textAction} onClick={onReplay}>再看一次</button>
-        {onExitPreview ? <button type="button" className={styles.textAction} onClick={onExitPreview}>回去继续编辑</button> : null}
+        <div className={styles.secondaryActions}>
+          <button type="button" className={styles.textAction} onClick={onReplay}>再看一次</button>
+          {onExitPreview ? (
+            <button type="button" className={styles.textAction} onClick={onExitPreview}>回去继续编辑</button>
+          ) : (
+            <Link href="/create" className={styles.textAction}>我也想做一份</Link>
+          )}
+        </div>
       </div>
+
+      <Image
+        src={footerOrnamentSrc}
+        alt=""
+        aria-hidden="true"
+        width={1774}
+        height={887}
+        unoptimized
+        className={styles.footerOrnaments}
+      />
     </section>
   );
 }

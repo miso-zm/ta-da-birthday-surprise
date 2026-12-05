@@ -317,37 +317,188 @@
 .hotspot {
   position: absolute;
   z-index: 3;
+  display: grid;
+  place-items: center;
   min-width: 48px;
   min-height: 48px;
-  border: 2px solid transparent;
+  padding: 0;
+  overflow: visible;
+  border: 0;
   border-radius: 16px;
   background: transparent;
   cursor: pointer;
 }
 
 .hotspot:focus-visible {
-  outline: 4px solid color-mix(in srgb, var(--coral) 42%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--coral) 45%, transparent);
   outline-offset: 2px;
 }
 
 .hotspot:active {
-  transform: scale(0.98);
+  transform: scale(0.96);
 }
 
 .sofa { left: 52.5%; top: 47%; width: 17%; height: 22%; }
 .plant { left: 72.35%; top: 58.35%; width: 14%; height: 18.5%; }
 .rug { left: 15%; top: 73%; width: 20%; height: 25%; }
 
-.wrong {
-  border-color: var(--coral);
-  background: rgb(255 255 255 / 18%);
-  box-shadow: 0 0 0 4px rgb(255 255 255 / 86%), 0 0 0 7px color-mix(in srgb, var(--coral) 65%, transparent);
+.wrong,
+.found {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-.found {
-  border-color: color-mix(in srgb, var(--color-mint) 70%, var(--ink));
-  background: rgb(255 255 255 / 14%);
-  box-shadow: 0 0 0 4px rgb(255 255 255 / 90%), 0 0 0 8px color-mix(in srgb, var(--color-mint) 82%, transparent);
+.foundHalo {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 253 249 / 58%) 0%, color-mix(in srgb, var(--color-mint) 32%, transparent) 55%, transparent 74%);
+  pointer-events: none;
+  animation: find-gift-halo 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.foundBadge {
+  position: absolute;
+  top: -10px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 2.5px solid var(--paper);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-mint) 78%, var(--color-success));
+  color: var(--on-dark);
+  box-shadow: 0 4px 12px rgb(91 70 54 / 18%);
+  pointer-events: none;
+  animation: find-gift-badge-pop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.foundSparkleOne,
+.foundSparkleTwo {
+  position: absolute;
+  color: var(--color-yellow);
+  filter: drop-shadow(0 1px 2px rgb(91 70 54 / 16%));
+  pointer-events: none;
+  animation: find-gift-sparkle 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.foundSparkleOne {
+  top: -16px;
+  right: 4px;
+  animation-delay: 80ms;
+}
+
+.foundSparkleTwo {
+  top: 2px;
+  left: 2px;
+  color: var(--coral);
+  animation-delay: 140ms;
+}
+
+.wrongBadge {
+  position: absolute;
+  top: -8px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--coral) 88%, var(--paper));
+  color: var(--on-dark);
+  box-shadow: 0 3px 10px rgb(91 70 54 / 16%);
+  pointer-events: none;
+  animation: find-gift-wrong-shake 300ms ease-out both;
+}
+
+.successBlock {
+  animation: find-gift-reveal 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes find-gift-halo {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+
+  55% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1.08);
+    opacity: 0.72;
+  }
+}
+
+@keyframes find-gift-badge-pop {
+  0% {
+    transform: translateY(6px) scale(0.5);
+    opacity: 0;
+  }
+
+  68% {
+    transform: translateY(-2px) scale(1.08);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes find-gift-sparkle {
+  0% {
+    transform: scale(0.2) rotate(-20deg);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.15) rotate(8deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.95;
+  }
+}
+
+@keyframes find-gift-wrong-shake {
+  0% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+
+  30% {
+    transform: translateX(-3px) scale(1);
+    opacity: 1;
+  }
+
+  60% {
+    transform: translateX(3px);
+  }
+
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes find-gift-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .feedback {
@@ -843,7 +994,13 @@
   .smokeVisible,
   .blowCandlesSuccess .candleScene,
   .unlockBadge,
-  .sceneCelebration i {
+  .sceneCelebration i,
+  .foundHalo,
+  .foundBadge,
+  .foundSparkleOne,
+  .foundSparkleTwo,
+  .wrongBadge,
+  .successBlock {
     animation: none;
   }
   .smokeVisible { opacity: 0.38; transform: translateY(-8px) scaleY(1); }

@@ -12,6 +12,8 @@ const immutableArtwork = [
   "/assets/gift/tada-gift-receipt-hero-v2.webp",
   "/assets/gift/tada-gift-reveal-complete-v3.webp",
   "/assets/tada/tada-companion-guide-v2.webp",
+  "/assets/demo/portfolio-scrapbook-v2.webp",
+  "/assets/demo/portfolio-portrait-v2.webp",
 ];
 
 const nextConfig: NextConfig = {

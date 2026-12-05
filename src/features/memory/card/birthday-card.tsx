@@ -18,6 +18,7 @@ type BirthdayCardProps = {
   recipient: Person;
   sender: Person;
   card: CardContent;
+  continueLabel?: string;
   onContinue: () => void;
 };
 
@@ -108,7 +109,13 @@ function CreamWishesCard({ recipientName, signature, message }: Omit<CardTemplat
   );
 }
 
-export function BirthdayCard({ recipient, sender, card, onContinue }: BirthdayCardProps) {
+export function BirthdayCard({
+  recipient,
+  sender,
+  card,
+  continueLabel = "继续拆礼物",
+  onContinue,
+}: BirthdayCardProps) {
   const template = resolveCardTemplate(card.templateId);
   const recipientName = recipient.displayName.trim() || "亲爱的你";
   const senderName = sender.displayName.trim() || "在乎你的人";
@@ -125,7 +132,7 @@ export function BirthdayCard({ recipient, sender, card, onContinue }: BirthdayCa
       ) : (
         <CreamWishesCard recipientName={recipientName} signature={signature} message={card.message} />
       )}
-      <PrimaryButton onClick={onContinue}>继续拆礼物</PrimaryButton>
+      <PrimaryButton onClick={onContinue}>{continueLabel}</PrimaryButton>
     </StageCard>
   );
 }

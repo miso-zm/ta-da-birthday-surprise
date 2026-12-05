@@ -56,4 +56,13 @@
   --shadow-raised: 0 16px 42px rgb(91 70 54 / 8%);
   --shadow-paper: 0 12px 28px rgb(91 70 54 / 7%);
   --shadow-pressed: 0 4px 12px rgb(91 70 54 / 10%);
+
+  --btn-height-lg: 52px;
+  --btn-height-md: 44px;
+  --btn-font-lg: 16px;
+  --btn-font-md: 14px;
+  --btn-shadow-primary:
+    inset 0 1px 0 rgb(255 255 255 / 26%),
+    0 8px 20px rgb(250 144 123 / 26%),
+    0 2px 6px rgb(91 70 54 / 8%);
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { GiftContent, PortraitPosterContent } from "@/lib/surprise-contract";
 import { ConfettiBurst } from "@/features/shared/confetti-burst";
 import { PrimaryButton } from "@/features/shared/placeholders";
@@ -13,6 +14,7 @@ import styles from "./gift-reveal.module.css";
 
 type GiftRevealProps = {
   gift: GiftContent;
+  isDemo?: boolean;
   recipientName: string;
   portrait?: PortraitPosterContent;
   onReplay: () => void;
@@ -64,6 +66,7 @@ function ArrowIcon() {
 
 export function GiftReveal({
   gift,
+  isDemo = false,
   recipientName,
   portrait,
   onReplay,
@@ -75,10 +78,27 @@ export function GiftReveal({
   mediaRecoveryError,
 }: GiftRevealProps) {
   const [revealed, setRevealed] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [failedPortraitUrl, setFailedPortraitUrl] = useState<string>();
   const didRevealRef = useRef(false);
+  const revealTimerRef = useRef<number | null>(null);
   const platform = getGiftLinkPlatform(gift.externalUrl);
   const portraitFailed = Boolean(portrait && failedPortraitUrl === portrait.imageUrl);
+  const endingTheme = portrait?.templateId === "blue" ? "blue" : "warm";
+  const headingOrnamentSrc = endingTheme === "blue"
+    ? "/assets/gift/gift-ending-heading-ornaments-blue-v1.webp"
+    : "/assets/gift/gift-ending-heading-ornaments-v1.webp";
+  const footerOrnamentSrc = endingTheme === "blue"
+    ? "/assets/gift/gift-ending-footer-blue-v1.webp"
+    : "/assets/gift/gift-ending-footer-v1.webp";
+
+  useEffect(() => {
+    return () => {
+      if (revealTimerRef.current !== null) {
+        window.clearTimeout(revealTimerRef.current);
+      }
+    };
+  }, []);
 
   const reveal = () => {
     if (didRevealRef.current) {
@@ -86,13 +106,26 @@ export function GiftReveal({
     }
 
     didRevealRef.current = true;
-    setRevealed(true);
+    const prefersReducedMotion = typeof window !== "undefined"
+      && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      setRevealed(true);
+      return;
+    }
+
+    setOpening(true);
+    revealTimerRef.current = window.setTimeout(() => {
+      revealTimerRef.current = null;
+      setOpening(false);
+      setRevealed(true);
+    }, 360);
   };
 
   return (
     <section className={styles.reveal}>
       {!revealed ? (
-        <div className={styles.preopen}>
+        <div className={`${styles.preopen} ${opening ? styles.preopenOpening : ""}`}>
           <Image
             src="/assets/gift/gift-preopen-hero-v2.webp"
             alt="Tada 站在一份珊瑚色礼盒旁，把礼物送到啦"
@@ -101,20 +134,24 @@ export function GiftReveal({
             unoptimized
             className={styles.preopenHero}
           />
-          <PrimaryButton onClick={reveal}>拆开礼物</PrimaryButton>
+          <PrimaryButton decorated onClick={reveal} disabled={opening}>
+            {opening ? "正在拆开…" : "拆开礼物"}
+          </PrimaryButton>
         </div>
       ) : (
-        <div className={styles.receipt}>
-          <ConfettiBurst variant="ending" />
+        <div className={styles.receipt} data-theme={endingTheme}>
+          <ConfettiBurst variant="ending" theme={endingTheme} />
           <div className={styles.titleArea}>
             <Image
-              src="/assets/gift/gift-ending-heading-ornaments-v1.webp"
+              src={headingOrnamentSrc}
               alt=""
               aria-hidden="true"
               width={2172}
               height={724}
+              unoptimized
               className={styles.titleOrnaments}
             />
+            <span className={styles.titleKicker} aria-hidden="true">HAPPY BIRTHDAY</span>
             <h1 className={styles.title}>
               <span className={styles.titleLead}>生日快乐，</span>
               <span className={styles.titleName}>{recipientName}！</span>
@@ -129,6 +166,7 @@ export function GiftReveal({
                 alt={`${recipientName} 的生日主角海报`}
                 width={720}
                 height={720}
+                loading="eager"
                 unoptimized
                 className={styles.portraitPosterImage}
                 onLoad={onMediaLoad}
@@ -160,10 +198,9 @@ export function GiftReveal({
             />
           )}
 
-          <p className={styles.message}>还有一份礼物，等你打开。</p>
+          <p className={styles.message}>{isDemo && !platform ? "这份心意，已经送到你面前。" : "还有一份礼物，等你打开。"}</p>
 
           <div className={styles.linkSection}>
-            <p className={styles.linkLabel}>礼物链接</p>
             {platform ? (
               <a
                 href={platform.url}
@@ -188,9 +225,9 @@ export function GiftReveal({
                 <span className={styles.platformIcon} data-platform="generic">
                   <PlatformIcon platform="generic" />
                 </span>
-                <span className={styles.platformText} role="alert">
-                  <strong>礼物链接暂时不可用</strong>
-                  <span>请联系送礼人</span>
+                <span className={styles.platformText} role={isDemo ? undefined : "alert"}>
+                  <strong>{isDemo ? "礼物展示示例" : "礼物链接暂时不可用"}</strong>
+                  <span>{isDemo ? "此示例暂不提供真实领取链接" : "请联系送礼人"}</span>
                 </span>
               </div>
             )}
@@ -198,14 +235,19 @@ export function GiftReveal({
 
           <div className={styles.actions}>
             <button type="button" className={styles.textAction} onClick={onReplay}>再看一次</button>
-            {onExitPreview ? <button type="button" className={styles.textAction} onClick={onExitPreview}>回去继续编辑</button> : null}
+            {onExitPreview ? (
+              <button type="button" className={styles.textAction} onClick={onExitPreview}>回去继续编辑</button>
+            ) : (
+              <Link href="/create" className={styles.textAction}>我也想做一份</Link>
+            )}
           </div>
           <Image
-            src="/assets/gift/gift-ending-footer-v1.webp"
+            src={footerOrnamentSrc}
             alt=""
             aria-hidden="true"
             width={1774}
             height={887}
+            unoptimized
             className={styles.footerOrnaments}
           />
         </div>

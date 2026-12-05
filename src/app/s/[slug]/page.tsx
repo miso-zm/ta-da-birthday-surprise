@@ -18,7 +18,7 @@ export default async function SurprisePage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const demo = getDemoSurprise(slug);
 
-  if (demo) return <ReceiverShell surprise={demo} />;
+  if (demo) return <ReceiverShell surprise={demo} isDemo />;
 
   const result = await persistence().service.load(slug);
   if (result.status === "closed") return <SurpriseClosed />;

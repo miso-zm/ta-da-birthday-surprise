@@ -165,6 +165,16 @@ function drawPlacement(
   context.restore();
 }
 
+/** Preloads and decodes the fixed template layers before the user uploads a photo. */
+export function warmPortraitTemplate(templateId: PortraitTemplateId = "balloon") {
+  if (typeof window === "undefined" || typeof createImageBitmap === "undefined") return;
+  const template = templateId === "blue" ? blueTemplate : balloonTemplate;
+  const layers: LayerPlacement[] = [template.background, ...template.foreground];
+  for (const layer of layers) {
+    void bitmapFromUrl(layer.src).catch(() => undefined);
+  }
+}
+
 /** Produces the artwork only. Receiver text and controls stay live HTML. */
 export async function composePortraitTemplate(options: {
   sticker: Blob;

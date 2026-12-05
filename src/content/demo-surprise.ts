@@ -3,36 +3,42 @@ import type { Surprise } from "@/lib/surprise-contract";
 export const demoSurprise: Surprise = {
   id: "demo-mia-2026",
   slug: "mia-birthday",
-  recipient: { displayName: "Mia" },
-  sender: { displayName: "Miso" },
-  birthday: "0828",
+  recipient: { displayName: "章鱼小姐" },
+  sender: { displayName: "曾小米" },
   opening: {
     templateId: "warm-letter",
-    title: "Mia，生日快乐！",
-    prompt: "Miso 留了一段想对你说的话，还有一份小礼物，等你亲手打开。",
+    title: "章鱼小姐，生日快乐！",
+    prompt: "曾小米 留了一段想对你说的话，还有一份小礼物，等你亲手打开。",
   },
   unlock: {
-    kind: "find-gift",
-    sceneId: "cozy-room",
-    targetId: "sofa-box",
+    kind: "blow-candles",
   },
   memory: {
-    kind: "card",
-    card: {
-      templateId: "coral-birthday",
-      message: "愿新的一岁里，你还可以做喜欢的事，见喜欢的人，也别忘了照顾好自己。",
-      signature: "Miso",
+    kind: "scrapbook",
+    scrapbook: {
+      templateId: "one-photo",
+      description: "“希望你一切都好，希望所有俗套的祝福语，都在你身上灵验。”",
+      slots: [{
+        id: "memory-1",
+        imageUrl: "/assets/demo/portfolio-scrapbook-v2.webp",
+        transform: { x: 0, y: 0, scale: 1 },
+      }],
     },
   },
   gift: {
     kind: "link",
-    title: "一本属于你的年度照片书",
-    description: "想看的时候再打开它；看完以后，也可以回来重看这份祝福。",
-    externalUrl: "https://3.cn/-SafeGift123",
+    title: "",
+    description: "",
+    // Keep the selected reveal step; the real redemption link is not public.
+    externalUrl: "",
   },
   share: {
-    title: "Mia 的生日惊喜",
-    text: "Miso 准备了一份生日惊喜，想和你分享。",
+    title: "章鱼小姐 的生日惊喜",
+    text: "曾小米 准备了一份生日惊喜，想和你分享。",
+  },
+  portrait: {
+    templateId: "balloon",
+    imageUrl: "/assets/demo/portfolio-portrait-v2.webp",
   },
 };
 

@@ -40,6 +40,15 @@ type ConfettiStyle = CSSProperties & {
 
 type ConfettiBurstProps = {
   variant?: "default" | "ending";
+  theme?: "warm" | "blue";
+};
+
+const BLUE_PALETTE: Record<string, string> = {
+  "#fa907b": "#5d94e8",
+  "#ffbe3d": "#f4d272",
+  "#7ed9c8": "#9fc5f5",
+  "#a8d8ff": "#4d7ee8",
+  "#c7b1ff": "#cbdcf6",
 };
 
 const CONFETTI_PIECES: ConfettiPiece[] = [
@@ -63,16 +72,21 @@ const CONFETTI_PIECES: ConfettiPiece[] = [
   { left: 95, startY: -88, midX: 8, midY: 25, endX: -13, endY: 80, midTurn: 44, endTurn: -168, delay: 620, duration: 2260, width: 10, height: 16, color: "#7ed9c8", shape: "strip" },
 ];
 
-function getConfettiStyle(piece: ConfettiPiece, variant: ConfettiBurstProps["variant"]): ConfettiStyle {
+function getConfettiStyle(
+  piece: ConfettiPiece,
+  variant: ConfettiBurstProps["variant"],
+  theme: ConfettiBurstProps["theme"],
+): ConfettiStyle {
   const isEnding = variant === "ending";
   const sizeScale = isEnding ? 0.72 : 1;
   const timeScale = isEnding ? 0.82 : 1;
   const delayScale = isEnding ? 0.8 : 1;
   const driftScale = isEnding ? 1.55 : 1;
   const turnScale = isEnding ? 1.25 : 1;
+  const resolvedColor = theme === "blue" ? (BLUE_PALETTE[piece.color] ?? piece.color) : piece.color;
 
   return {
-    "--confetti-color": piece.color,
+    "--confetti-color": resolvedColor,
     "--confetti-delay": `${Math.round(piece.delay * delayScale)}ms`,
     "--confetti-duration": `${Math.round(piece.duration * timeScale)}ms`,
     "--confetti-end-x": `${Math.round(piece.endX * driftScale)}px`,
@@ -92,7 +106,7 @@ function getConfettiStyle(piece: ConfettiPiece, variant: ConfettiBurstProps["var
   };
 }
 
-export function ConfettiBurst({ variant = "default" }: ConfettiBurstProps) {
+export function ConfettiBurst({ variant = "default", theme = "warm" }: ConfettiBurstProps) {
   return (
     <div className={styles.confettiBurst} data-variant={variant} aria-hidden="true">
       {CONFETTI_PIECES.map((piece) => (
@@ -100,7 +114,7 @@ export function ConfettiBurst({ variant = "default" }: ConfettiBurstProps) {
           key={`${piece.left}-${piece.delay}`}
           className={styles.confettiPiece}
           data-shape={piece.shape}
-          style={getConfettiStyle(piece, variant)}
+          style={getConfettiStyle(piece, variant, theme)}
         >
           <span className={styles.confettiShape} />
         </span>

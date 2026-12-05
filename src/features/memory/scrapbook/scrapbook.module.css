@@ -14,11 +14,9 @@
   overflow: hidden;
   background: #f3eee4;
   isolation: isolate;
-  mask-image: url("./assets/poster-torn-edge-mask.png");
   mask-position: center 48%;
   mask-repeat: no-repeat;
   mask-size: 105% 109%;
-  -webkit-mask-image: url("./assets/poster-torn-edge-mask.png");
   -webkit-mask-position: center 48%;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: 105% 109%;
@@ -65,8 +63,8 @@
   justify-content: center;
   margin: 0;
   color: var(--ink);
-  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
-  font-weight: 400;
+  font-family: var(--font-rounded);
+  font-weight: var(--font-weight-regular);
   line-height: 1.55;
   text-align: center;
   white-space: normal;
@@ -129,19 +127,19 @@
   margin: 0;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: var(--font-weight-medium);
   line-height: 1.55;
 }
 
 .photoNotice button {
-  min-height: 44px;
+  min-height: var(--btn-height-md);
   padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-sm);
   background: var(--paper);
   color: var(--coral-dark);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
   white-space: nowrap;
   cursor: pointer;
 }

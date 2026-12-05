@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowLeft, Plus, X } from "@phosphor-icons/react";
+import { ArrowLeft, PencilSimple, Plus, Sparkle, X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import type { SenderDraft } from "@/lib/surprise-contract";
 import type { ManagedPublication } from "@/lib/persistence/types";
@@ -76,8 +76,48 @@ export function WorksCollection() {
   }
 
   return <main className={styles.page}>
-    <header className={styles.header}><a href="/create"><ArrowLeft size={20} weight="regular" aria-hidden="true" />返回首页</a><a className={styles.createLink} href="/create#draft"><Plus size={20} weight="regular" aria-hidden="true" />继续创建</a></header>
-    <div className={styles.collectionHeading}><div className={styles.headingCopy}><h1>我的作品</h1><p>亲手准备的生日快乐，<br />都收在这里。</p></div><div className={styles.companion}><Image src="/assets/gift/tada-collection-cutout-v1.png" alt="Tada 从礼盒里开心地蹦出来" width={116} height={116} /></div></div>
+    <header className={styles.header}>
+      <a href="/create" className={styles.backLink}>
+        <ArrowLeft size={16} weight="bold" aria-hidden="true" />
+        <span>返回首页</span>
+      </a>
+      <a className={styles.createLink} href={draft ? "/create#draft" : "/create"}>
+        {draft ? (
+          <PencilSimple size={15} weight="bold" aria-hidden="true" />
+        ) : (
+          <Plus size={15} weight="bold" aria-hidden="true" />
+        )}
+        <span>{draft ? "继续编辑" : "新建惊喜"}</span>
+      </a>
+    </header>
+    <div className={styles.collectionHeading}>
+      <div className={styles.headingCopy}>
+        <h1>我的作品</h1>
+        <p>亲手准备的生日快乐，都收在这里。</p>
+        <div className={styles.statsRow} aria-label="作品统计">
+          <span className={styles.statPill}>
+            <i className={styles.statDotDraft} aria-hidden="true" />
+            {draft ? "1 份草稿" : "暂无草稿"}
+          </span>
+          <span className={styles.statPill}>
+            <i className={styles.statDotPublished} aria-hidden="true" />
+            {works.length} 份已发布
+          </span>
+        </div>
+      </div>
+      <div className={styles.companion}>
+        <Sparkle size={12} weight="fill" className={styles.sparkleTop} aria-hidden="true" />
+        <Sparkle size={10} weight="fill" className={styles.sparkleBottom} aria-hidden="true" />
+        <Image
+          src="/assets/gift/tada-gift-receipt-hero-v2.webp"
+          alt="Tada 从礼盒里开心地蹦出来"
+          width={140}
+          height={105}
+          priority
+          unoptimized
+        />
+      </div>
+    </div>
     <div className={styles.tabs} role="tablist" aria-label="作品类型">
       <button type="button" role="tab" id="draft-tab" aria-selected={tab === "draft"} aria-controls="draft-panel" onClick={() => setTab("draft")}>草稿</button>
       <button type="button" role="tab" id="published-tab" aria-selected={tab === "published"} aria-controls="published-panel" onClick={() => setTab("published")}>已发布</button>

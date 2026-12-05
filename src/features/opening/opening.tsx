@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { FilingFooter } from "@/components/filing-footer";
 import { PrimaryActionDecoration } from "@/components/primary-action-decoration/primary-action-decoration";
 import type { OpeningContent, Person } from "@/lib/surprise-contract";
 import styles from "./opening.module.css";
@@ -48,6 +49,7 @@ export function Opening({ recipient, sender, opening, onOpen }: OpeningProps) {
           <span className={styles.buttonLabel}>拆开看看</span>
         </button>
       </div>
+      <FilingFooter className={styles.filingFooter} />
     </section>
   );
 }

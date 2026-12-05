@@ -48,7 +48,7 @@ export function PublishedResult({
   return (
     <main className={styles.result}>
       <section className={styles.resultCard}>
-        <Image src="/assets/gift/tada-gift-receipt-hero-v1.png" alt="Tada 从礼盒里开心地蹦出来" width={180} height={180} className={styles.hero} priority />
+        <Image src="/assets/gift/tada-gift-receipt-hero-v2.webp" alt="Tada 从礼盒里开心地蹦出来" width={180} height={180} unoptimized className={styles.hero} priority />
         <h1 className="text-3xl font-bold tracking-[-0.04em]">心意已经准备好了</h1>
         <p className={styles.subtitle}>
           把这份生日快乐，送给 TA。
@@ -60,10 +60,10 @@ export function PublishedResult({
           分享给 TA
         </PrimaryButton>
         <div className="mt-3 grid grid-cols-2 gap-3">
-        <button type="button" onClick={copyLink} className="min-h-12 rounded-[var(--radius-round)] border border-[var(--ui-line)] bg-transparent px-3 font-semibold text-[var(--ink)]">
+        <button type="button" onClick={copyLink} className="min-h-[var(--btn-height-lg)] rounded-[var(--radius-round)] border border-[var(--ui-line)] bg-transparent px-3 text-[length:var(--btn-font-lg)] font-semibold text-[var(--ink)]">
           复制链接
         </button>
-        <a href={result.shareUrl} target="_blank" rel="noreferrer noopener" className="flex min-h-12 items-center justify-center rounded-[var(--radius-round)] border border-[var(--ui-line)] px-3 font-semibold text-[var(--ink)]">
+        <a href={result.shareUrl} target="_blank" rel="noreferrer noopener" className="flex min-h-[var(--btn-height-lg)] items-center justify-center rounded-[var(--radius-round)] border border-[var(--ui-line)] px-3 text-[length:var(--btn-font-lg)] font-semibold text-[var(--ink)]">
           查看效果
         </a>
         </div>

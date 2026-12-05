@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { FilingFooter } from "@/components/filing-footer";
 
 export const metadata: Metadata = {
   title: "Ta-da! 生日惊喜｜设计创作手记",
@@ -17,11 +18,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="zh-CN">
       <body>
         {children}
-        <footer className="site-filing-footer">
-          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">
-            湘ICP备2026042264号-1
-          </a>
-        </footer>
+        <FilingFooter />
       </body>
     </html>
   );

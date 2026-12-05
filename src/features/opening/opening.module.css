@@ -3,18 +3,26 @@
   inset: 0;
   z-index: 50;
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
   overflow: hidden;
-  background: #fff8eb;
+  /* Match the v4 artwork's paper edges so height-fitted art has no side bands
+     when WeChat's browser controls reduce the available viewport height. */
+  background: #f9f3f0;
 }
 
 .frame {
   position: relative;
-  width: min(100vw, 430px, calc(100dvh * 0.462581));
+  width: min(100vw, 430px, calc((100dvh - 42px - env(safe-area-inset-bottom, 0px)) * 0.462581));
   aspect-ratio: 853 / 1844;
   height: auto;
   overflow: hidden;
   isolation: isolate;
+}
+
+.filingFooter {
+  align-self: end;
+  width: 100%;
 }
 
 .background {

@@ -13,6 +13,7 @@ import {
   blueTemplate,
   clampPlacement,
   composePortraitTemplate,
+  warmPortraitTemplate,
 } from "../../lib/portrait/template";
 import { PortraitTaskLifecycle, type PortraitTask } from "./portrait-task-lifecycle";
 import styles from "./portrait-editor.module.css";
@@ -92,11 +93,20 @@ function cannotRetryPhoto(value: unknown) {
 
 function phaseLabel(phase: PortraitPhase | "composing" | null) {
   if (phase === "decoding") return "正在读取照片…";
-  if (phase === "loading") return "正在准备抠图…";
-  if (phase === "processing") return "正在去除背景…";
-  if (phase === "finishing") return "正在整理人物边缘…";
-  if (phase === "composing") return "正在生成生日海报…";
+  if (phase === "loading") return "正在准备抠图工具…";
+  if (phase === "processing") return "正在识别人物轮廓…";
+  if (phase === "finishing") return "正在描上暖白贴纸边…";
+  if (phase === "composing") return "正在放进生日海报…";
   return "";
+}
+
+function phaseProgress(phase: PortraitPhase | "composing" | null) {
+  if (phase === "decoding") return 18;
+  if (phase === "loading") return 38;
+  if (phase === "processing") return 68;
+  if (phase === "finishing") return 86;
+  if (phase === "composing") return 96;
+  return 0;
 }
 
 function layerStyle(position: PortraitTransform): CSSProperties {
@@ -126,6 +136,7 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
   const sourcePhotoRef = useRef<{ file: File; url: string } | null>(null);
   const [sourcePhotoUrl, setSourcePhotoUrl] = useState("");
   const [placement, setPlacement] = useState<PortraitTransform>(() => value?.transform ?? defaultTransform("balloon"));
+  const [activeTemplateId, setActiveTemplateId] = useState<PortraitTemplateId>(() => value?.templateId ?? "balloon");
   const [previewUrl, setPreviewUrl] = useState(value?.posterImageUrl ?? "");
   const placementRef = useRef(placement);
   const stickerRef = useRef<HTMLImageElement | null>(null);
@@ -164,6 +175,8 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
 
   useEffect(() => {
     warmPortraitBackgroundRemoval();
+    warmPortraitTemplate("balloon");
+    warmPortraitTemplate("blue");
   }, []);
 
   useEffect(() => () => {
@@ -195,6 +208,7 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
     clearSourcePhoto();
     setError("");
     if (value) {
+      setActiveTemplateId(value.templateId);
       updatePlacement(value.transform);
       paintSticker(value.transform);
       setPreviewUrl(value.posterImageUrl);
@@ -226,6 +240,7 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
       if (isAbortError(caught) || !lifecycle.isCurrent(task)) return;
       setError(caught instanceof Error ? caught.message : "模板暂时没有生成，请重试。");
       if (value) {
+        setActiveTemplateId(value.templateId);
         updatePlacement(value.transform);
         paintSticker(value.transform);
         clearSourcePhoto();
@@ -246,7 +261,7 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
     void compose(task, stickerImageUrl, templateId, nextPlacement, blocking);
   }
 
-  function scheduleCompose(nextPlacement: PortraitTransform, templateId = value?.templateId ?? "balloon") {
+  function scheduleCompose(nextPlacement: PortraitTransform, templateId = activeTemplateId) {
     updatePlacement(nextPlacement);
     if (!value?.stickerImageUrl) return;
     onBusyChangeRef.current?.(true);
@@ -277,7 +292,7 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
       });
       const stickerImageUrl = await blobToDataUrl(sticker.blob, task.signal);
       if (!lifecycle.isCurrent(task)) return;
-      const templateId = value?.templateId ?? "balloon";
+      const templateId = activeTemplateId;
       const nextPlacement = defaultTransform(templateId);
       updatePlacement(nextPlacement);
       await compose(task, stickerImageUrl, templateId, nextPlacement);
@@ -305,15 +320,17 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
   }
 
   function chooseTemplate(templateId: PortraitTemplateId) {
-    if (!value?.stickerImageUrl || templateId === value.templateId) return;
+    if (!value?.stickerImageUrl || templateId === activeTemplateId) return;
     const nextPlacement = defaultTransform(templateId);
+    setActiveTemplateId(templateId);
     updatePlacement(nextPlacement);
-    startCompose(value.stickerImageUrl, templateId, nextPlacement);
+    paintSticker(nextPlacement);
+    startCompose(value.stickerImageUrl, templateId, nextPlacement, false);
   }
 
   function resetPlacement() {
-    const next = defaultTransform(value?.templateId ?? "balloon");
-    scheduleCompose(next);
+    const next = defaultTransform(activeTemplateId);
+    scheduleCompose(next, activeTemplateId);
   }
 
   function pointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -388,7 +405,7 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
     onBusyChangeRef.current?.(false);
   }
 
-  const selectedTemplate = value?.templateId === "blue" ? blueTemplate : balloonTemplate;
+  const selectedTemplate = activeTemplateId === "blue" ? blueTemplate : balloonTemplate;
 
   return (
     <section className={styles.editor} aria-label="生日主角照片">
@@ -398,6 +415,7 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
           <button type="button" className={styles.remove} onClick={() => {
             cancelCurrentTask();
             setPreviewUrl("");
+            setActiveTemplateId("balloon");
             updatePlacement(defaultTransform("balloon"));
             setError("");
             onChange(undefined);
@@ -417,28 +435,59 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
         <>
           {sourcePhotoUrl ? (
             <div className={styles.processing}>
-              <img className={styles.processingPhoto} src={sourcePhotoUrl} alt="已选择的照片" />
+              <div className={`${styles.processingStage} ${phase ? styles.processingStageActive : ""}`}>
+                <img className={styles.processingPhoto} src={sourcePhotoUrl} alt="已选择的照片" />
+                {phase ? <span className={styles.processingScan} aria-hidden="true" /> : null}
+              </div>
               <div className={styles.processingContent}>
                 <strong role="status" aria-live="polite">{phase ? phaseLabel(phase) : "照片未处理完成"}</strong>
                 {phase ? (
-                  <span className={styles.processingTrack} aria-hidden="true"><i /></span>
+                  <div
+                    className={styles.processingTrack}
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={phaseProgress(phase)}
+                    aria-label="主角海报生成进度"
+                  >
+                    <i style={{ width: `${phaseProgress(phase)}%` }} />
+                  </div>
+                ) : null}
+              </div>
+              <div className={styles.processingActions}>
+                {phase ? (
+                  <button type="button" className={styles.cancelAction} onClick={cancelCurrentTask}>
+                    取消处理
+                  </button>
                 ) : (
-                  <button type="button" className={styles.retry} onClick={() => {
-                    if (sourcePhotoRef.current) void processPhoto(sourcePhotoRef.current.file);
-                  }}>重新处理</button>
+                  <>
+                    <button
+                      type="button"
+                      className={styles.retryAction}
+                      onClick={() => {
+                        if (sourcePhotoRef.current) void processPhoto(sourcePhotoRef.current.file);
+                      }}
+                    >
+                      重新处理
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.changeAction}
+                      onClick={() => inputRef.current?.click()}
+                    >
+                      换一张照片
+                    </button>
+                  </>
                 )}
               </div>
-              <button type="button" onClick={phase ? cancelCurrentTask : () => inputRef.current?.click()}>
-                {phase ? "取消" : "换照片"}
-              </button>
             </div>
           ) : (
             <button type="button" className={styles.addPhoto} onClick={() => inputRef.current?.click()} disabled={Boolean(phase)}>
               <span>上传主角照片</span>
-              <small>建议使用单人正面或半身照</small>
+              <small>单人正面或半身照</small>
             </button>
           )}
-          <p className={styles.localPrivacy}>原照只在本机处理，发布时只保存生成后的海报。</p>
+          <p className={styles.localPrivacy}>原照仅在本机处理，不会上传。</p>
         </>
       ) : (
         <>
@@ -474,8 +523,8 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
                 <button
                   key={template.id}
                   type="button"
-                  aria-pressed={value.templateId === template.id}
-                  className={value.templateId === template.id ? styles.templateSelected : ""}
+                  aria-pressed={activeTemplateId === template.id}
+                  className={activeTemplateId === template.id ? styles.templateSelected : ""}
                   onClick={() => chooseTemplate(template.id)}
                   disabled={Boolean(phase)}
                 >
@@ -499,10 +548,10 @@ export function PortraitEditor({ value, recipientName, onChange, onBusyChange }:
                 disabled={Boolean(phase)}
               />
             </label>
-            <p>按住预览里的人物拖动位置；贴纸和按钮会保持固定。</p>
+            <p>可拖动调整人物位置</p>
             <div className={styles.adjustmentActions}>
-              <button type="button" onClick={resetPlacement} disabled={Boolean(phase)}>重置位置</button>
-              <button type="button" onClick={() => inputRef.current?.click()} disabled={Boolean(phase)}>换一张照片</button>
+              <button type="button" onClick={resetPlacement} disabled={Boolean(phase)}>重置</button>
+              <button type="button" onClick={() => inputRef.current?.click()} disabled={Boolean(phase)}>换照片</button>
             </div>
           </div>
         </>

@@ -5,10 +5,11 @@ import { PrimaryButton } from "@/features/shared/placeholders";
 export default function SurpriseError({ reset }: { error: Error; reset: () => void }) {
   return (
     <main className="mx-auto flex min-h-[100dvh] w-full max-w-[430px] items-center px-5 py-8">
-      <section className="paper-surface paper-fold w-full p-6 text-center">
-        <p className="text-sm font-bold text-[var(--coral-dark)]">惊喜暂时没有送到</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-[-0.04em]">稍后再试一次吧</h1>
-        <p className="mt-3 text-sm font-semibold leading-6 text-[var(--muted)]">内容还好好地保存着，只是现在暂时无法读取。</p>
+      <section className="w-full rounded-[var(--radius-lg)] border border-[var(--ui-line)] bg-[var(--paper)] p-7 text-center shadow-[var(--shadow-raised)]">
+        <h1 className="text-2xl font-bold tracking-[-0.02em] text-[var(--color-ink-strong)]">惊喜暂时没能打开</h1>
+        <p className="mt-3 text-sm font-medium leading-6 text-[var(--muted)]">
+          内容还好好地保存着，请稍后重试。
+        </p>
         <PrimaryButton onClick={reset}>
           重新加载
         </PrimaryButton>

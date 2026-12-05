@@ -11,16 +11,54 @@ export function stickerGeometry(width: number, height: number, displayWidth = 28
 /** Circular maximum alpha: soft edges remain soft, RGB is never altered. */
 export function dilateAlpha(rgba: Uint8ClampedArray, width: number, height: number, radius: number) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || width * height > 6_000_000 || rgba.length !== width * height * 4 || !Number.isInteger(radius) || radius < 0 || radius > 9) throw new Error("贴纸轮廓尺寸无效。");
-  const alpha = new Uint8ClampedArray(width * height);
+  const total = width * height;
+  const src = new Uint8ClampedArray(total);
+  for (let i = 0, j = 3; i < total; i++, j += 4) src[i] = rgba[j];
+  if (radius === 0) return src;
+
+  // Precompute horizontal 1D max for each distinct dxLimit (at most radius + 1).
+  // This reduces O(W*H*pi*R^2) to O(W*H*R) while staying bit-for-bit identical.
+  const horizBySpan = new Map<number, Uint8ClampedArray>();
+  const getHoriz = (span: number) => {
+    let cached = horizBySpan.get(span);
+    if (cached) return cached;
+    if (span === 0) {
+      horizBySpan.set(0, src);
+      return src;
+    }
+    const prev = getHoriz(span - 1);
+    cached = new Uint8ClampedArray(total);
+    for (let y = 0; y < height; y++) {
+      const row = y * width;
+      for (let x = 0; x < width; x++) {
+        let m = prev[row + x];
+        if (x >= span) {
+          const left = src[row + x - span];
+          if (left > m) m = left;
+        }
+        if (x + span < width) {
+          const right = src[row + x + span];
+          if (right > m) m = right;
+        }
+        cached[row + x] = m;
+      }
+    }
+    horizBySpan.set(span, cached);
+    return cached;
+  };
+
+  const alpha = new Uint8ClampedArray(total);
   for (let dy = -radius; dy <= radius; dy++) {
     const dxLimit = Math.floor(Math.sqrt(radius * radius - dy * dy));
-    for (let dx = -dxLimit; dx <= dxLimit; dx++) {
-      const xStart = Math.max(0, -dx), xEnd = Math.min(width, width - dx);
-      const yStart = Math.max(0, -dy), yEnd = Math.min(height, height - dy);
-      for (let y = yStart; y < yEnd; y++) {
-        let target = y * width + xStart;
-        let source = ((y + dy) * width + xStart + dx) * 4 + 3;
-        for (let x = xStart; x < xEnd; x++, target++, source += 4) alpha[target] = Math.max(alpha[target], rgba[source]);
+    const horiz = getHoriz(dxLimit);
+    const yStart = Math.max(0, -dy);
+    const yEnd = Math.min(height, height - dy);
+    for (let y = yStart; y < yEnd; y++) {
+      let target = y * width;
+      let source = (y + dy) * width;
+      for (let x = 0; x < width; x++, target++, source++) {
+        const v = horiz[source];
+        if (v > alpha[target]) alpha[target] = v;
       }
     }
   }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
+import { Check, Sparkle, X } from "@phosphor-icons/react";
 import type {
   BlowCandlesConfig,
   FindGiftConfig,
@@ -115,16 +116,17 @@ function UnlockSession({ config, onComplete, onFallback }: UnlockGameProps) {
 
   const gameContent = issue ? (
     <TechnicalFallback disabled={isLeaving} onContinue={fallback} />
+  ) : config.kind === "find-gift" ? (
+    <FindGiftGame
+      config={config}
+      solvedAttempts={solvedResult?.attempts ?? null}
+      disabled={isLeaving}
+      onSolved={solved}
+      onContinue={complete}
+      onRuntimeIssue={setRuntimeIssue}
+    />
   ) : solvedResult !== null ? (
-    config.kind === "find-gift" ? (
-      <FindGiftSuccessState
-        config={config}
-        attempts={solvedResult.attempts}
-        disabled={isLeaving}
-        onContinue={complete}
-        onRuntimeIssue={setRuntimeIssue}
-      />
-    ) : config.kind === "blow-candles" ? (
+    config.kind === "blow-candles" ? (
       <BlowCandlesSuccessState
         disabled={isLeaving}
         onContinue={complete}
@@ -133,8 +135,6 @@ function UnlockSession({ config, onComplete, onFallback }: UnlockGameProps) {
     ) : (
       <SuccessState disabled={isLeaving} onContinue={complete} />
     )
-  ) : config.kind === "find-gift" ? (
-    <FindGiftGame config={config} onSolved={solved} onRuntimeIssue={setRuntimeIssue} />
   ) : config.kind === "rps" ? (
     <RpsGame
       config={config}
@@ -261,7 +261,22 @@ function GiftRoom({
             disabled={!onSelect}
             aria-label={label}
             className={`${styles.hotspot} ${target.position} ${selectedState}`}
-          />
+          >
+            {isSelected && state === "found" ? (
+              <>
+                <span className={styles.foundHalo} aria-hidden="true" />
+                <span className={styles.foundBadge} aria-hidden="true">
+                  <Check size={15} weight="bold" />
+                </span>
+                <Sparkle size={12} weight="fill" className={styles.foundSparkleOne} aria-hidden="true" />
+                <Sparkle size={10} weight="fill" className={styles.foundSparkleTwo} aria-hidden="true" />
+              </>
+            ) : isSelected && state === "wrong" ? (
+              <span className={styles.wrongBadge} aria-hidden="true">
+                <X size={13} weight="bold" />
+              </span>
+            ) : null}
+          </button>
         );
       })}
     </div>
@@ -270,9 +285,17 @@ function GiftRoom({
 
 function FindGiftGame({
   config,
+  solvedAttempts,
+  disabled,
   onSolved,
+  onContinue,
   onRuntimeIssue,
-}: GameCallbacks & { config: FindGiftConfig }) {
+}: GameCallbacks & {
+  config: FindGiftConfig;
+  solvedAttempts: number | null;
+  disabled: boolean;
+  onContinue: () => void;
+}) {
   const [attempts, setAttempts] = useState(0);
   const [lastWrongId, setLastWrongId] = useState<FindGiftConfig["targetId"] | null>(null);
   const [feedback, setFeedback] = useState({
@@ -280,8 +303,10 @@ function FindGiftGame({
     message: "三只都很可疑，选你第一眼注意到的那只。",
     showsDirectionHint: false,
   });
+  const isSolved = solvedAttempts !== null;
 
   const inspect = (target: typeof giftTargets[number]) => {
+    if (isSolved) return;
     try {
       const nextAttempts = attempts + 1;
       if (target.id === config.targetId) {
@@ -297,102 +322,92 @@ function FindGiftGame({
     }
   };
 
-  const heading = attempts >= 3 ? "Tada 给你一点线索" : attempts > 0 ? "再找找看" : "礼物会是哪一只？";
-  const lead = attempts >= 3
-    ? "还没有找到，但你可以继续猜，不会被卡在这里。"
-    : attempts > 0
-      ? "这只没有打开，房间里还有其他礼物盒。"
-      : "点一点房间里的三只礼物盒，看看谁藏着惊喜。";
-
-  return (
-    <div className={styles.findGift}>
-      <h2>{heading}</h2>
-      <p className={styles.lead}>{lead}</p>
-      <div className={styles.roundRow}>
-        <span className={styles.tries} role="img" aria-label={`已猜 ${attempts} 次`}>
-          {[1, 2, 3].map((attempt) => (
-            <i key={attempt} className={`${styles.tryDot} ${attempts >= attempt ? styles.tryDotUsed : ""}`} />
-          ))}
-        </span>
-      </div>
-      <GiftRoom
-        selectedId={lastWrongId}
-        state={lastWrongId ? "wrong" : "playing"}
-        onSelect={inspect}
-        onAssetError={() => onRuntimeIssue("find-gift-room-asset-failed")}
-      />
-      <div
-        className={`${styles.feedback} ${attempts > 0 ? styles.feedbackError : ""} ${feedback.showsDirectionHint ? styles.feedbackHint : ""}`}
-        role="status"
-        aria-live="polite"
-      >
-        <img
-          src="/assets/find-gift/tada-peeking.png"
-          alt=""
-          className={styles.tadaThumb}
-          onError={() => onRuntimeIssue("find-gift-tada-asset-failed")}
-        />
-        <div>
-          <strong>{feedback.title}</strong>
-          <p>{feedback.message}</p>
-        </div>
-      </div>
-      <p className={styles.helper}>
-        {feedback.showsDirectionHint
-          ? "方向提示只用文字表达；正确礼盒不会高亮或被直接点名。"
-          : "每只礼物盒都可以点击；猜错不会扣掉机会。"}
-      </p>
-    </div>
-  );
-}
-
-function FindGiftSuccessState({
-  config,
-  attempts,
-  disabled,
-  onContinue,
-  onRuntimeIssue,
-}: {
-  config: FindGiftConfig;
-  attempts: number;
-  disabled: boolean;
-  onContinue: () => void;
-  onRuntimeIssue: (reason: string) => void;
-}) {
-  const target = giftTargets.find((item) => item.id === config.targetId);
-  if (!target) return null;
+  const successLead: Record<FindGiftConfig["targetId"], string> = {
+    "sofa-box": "绿礼盒里藏着给你的惊喜。",
+    "plant-box": "黄礼盒里藏着给你的惊喜。",
+    "rug-box": "粉礼盒里藏着给你的惊喜。",
+  };
   const successMessage: Record<FindGiftConfig["targetId"], string> = {
     "sofa-box": "绿礼盒找到了，下一站拆惊喜！",
     "plant-box": "黄礼盒找到了，下一站拆惊喜！",
     "rug-box": "粉礼盒找到了，下一站拆惊喜！",
   };
 
+  const heading = isSolved
+    ? "找到啦，Ta-da!"
+    : attempts >= 3
+      ? "Tada 给你一点线索"
+      : attempts > 0
+        ? "再找找看"
+        : "礼物会是哪一只？";
+  const lead = isSolved
+    ? successLead[config.targetId]
+    : attempts >= 3
+      ? "根据提示再试试看，不会卡在这里。"
+      : attempts > 0
+        ? "这只没有打开，房间里还有其他礼盒。"
+        : "点一点房间里的三只礼盒，找出真正的惊喜。";
+
   return (
     <div className={styles.findGift} aria-live="polite">
+      <h2>{heading}</h2>
+      <p className={styles.lead}>{lead}</p>
       <div className={styles.roundRow}>
-        <span>共猜了 {attempts} 次</span>
-        <strong className="text-[color-mix(in_srgb,var(--color-mint)_58%,var(--ink))]">解锁成功</strong>
+        {isSolved ? (
+          <>
+            <span>共猜了 {solvedAttempts} 次</span>
+            <strong className="text-[color-mix(in_srgb,var(--color-mint)_58%,var(--ink))]">解锁成功</strong>
+          </>
+        ) : (
+          <span className={styles.tries} role="img" aria-label={`已猜 ${attempts} 次`}>
+            {[1, 2, 3].map((attempt) => (
+              <i key={attempt} className={`${styles.tryDot} ${attempts >= attempt ? styles.tryDotUsed : ""}`} />
+            ))}
+          </span>
+        )}
       </div>
       <GiftRoom
-        selectedId={config.targetId}
-        state="found"
+        selectedId={isSolved ? config.targetId : lastWrongId}
+        state={isSolved ? "found" : lastWrongId ? "wrong" : "playing"}
+        onSelect={isSolved ? undefined : inspect}
         onAssetError={() => onRuntimeIssue("find-gift-room-asset-failed")}
       />
-      <div className={styles.successPanel} role="status">
-        <img
-          src="/assets/gift/tada-gift-reveal-complete-v3.webp"
-          alt="Tada 从打开的礼盒里探出身来庆祝"
-          className={styles.successArt}
-          onError={() => onRuntimeIssue("find-gift-success-asset-failed")}
-        />
-        <div>
-          <h3>Ta-da!</h3>
-          <p>{successMessage[target.id]}</p>
+      {isSolved ? (
+        <div className={styles.successBlock}>
+          <div className={styles.successPanel} role="status">
+            <img
+              src="/assets/gift/tada-gift-reveal-complete-v3.webp"
+              alt="Tada 从打开的礼盒里探出身来庆祝"
+              className={styles.successArt}
+              onError={() => onRuntimeIssue("find-gift-success-asset-failed")}
+            />
+            <div>
+              <h3>Ta-da!</h3>
+              <p>{successMessage[config.targetId]}</p>
+            </div>
+          </div>
+          <ActionButton disabled={disabled} onClick={onContinue}>
+            {disabled ? "正在继续…" : "继续"}
+          </ActionButton>
         </div>
-      </div>
-      <ActionButton disabled={disabled} onClick={onContinue}>
-        {disabled ? "正在继续…" : "继续"}
-      </ActionButton>
+      ) : (
+        <div
+          className={`${styles.feedback} ${attempts > 0 ? styles.feedbackError : ""} ${feedback.showsDirectionHint ? styles.feedbackHint : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          <img
+            src="/assets/find-gift/tada-peeking.png"
+            alt=""
+            className={styles.tadaThumb}
+            onError={() => onRuntimeIssue("find-gift-tada-asset-failed")}
+          />
+          <div>
+            <strong>{feedback.title}</strong>
+            <p>{feedback.message}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
