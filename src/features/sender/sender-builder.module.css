@@ -37,10 +37,10 @@
 
 .welcomeButton {
   position: absolute;
-  top: 76.8%;
-  left: 23%;
-  width: 54%;
-  height: var(--btn-height-lg);
+  top: 76.6%;
+  left: 21%;
+  width: 58%;
+  height: 56px;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -52,7 +52,7 @@
   box-shadow: var(--btn-shadow-primary);
   color: var(--on-dark);
   font: inherit;
-  font-size: clamp(16px, 4.4vw, 18px);
+  font-size: clamp(18px, 4.8vw, 20px);
   font-weight: var(--font-weight-bold);
   animation: welcome-button-reveal 460ms ease-out 360ms both;
   transition:
