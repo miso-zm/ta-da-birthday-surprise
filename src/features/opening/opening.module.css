@@ -37,12 +37,12 @@
 .header {
   display: grid;
   justify-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .logoSvg {
   display: block;
-  width: clamp(164px, 44vw, 196px);
+  width: clamp(216px, 58vw, 256px);
   height: auto;
 }
 
