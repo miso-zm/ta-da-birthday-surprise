@@ -22,28 +22,37 @@
 
 .welcomeFrame {
   position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(180px, 1fr) auto auto;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
   max-width: 430px;
   min-height: 100dvh;
-  padding-top: max(clamp(28px, 6dvh, 52px), env(safe-area-inset-top));
   overflow: hidden;
   isolation: isolate;
   text-align: center;
+}
+
+.welcomeMain {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3.2dvh, 30px);
+  padding: max(clamp(22px, 4dvh, 40px), env(safe-area-inset-top)) 24px clamp(16px, 2.8dvh, 28px);
 }
 
 .welcomeHeader {
   display: grid;
   justify-items: center;
   gap: 8px;
-  padding: 0 24px;
 }
 
 .welcomeLogoSvg {
   display: block;
-  width: clamp(190px, 52vw, 228px);
+  width: clamp(188px, 50vw, 224px);
   height: auto;
 }
 
@@ -85,19 +94,16 @@
   transform: translateY(-2px);
 }
 
-.welcomeHeroWrap {
+.welcomeHeroStage {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: min(88vw, 356px);
-  min-height: 0;
-  padding: clamp(22px, 4dvh, 36px) 16px clamp(6px, 1.5dvh, 14px);
+  width: min(72vw, 286px, 36dvh);
+  margin: 6px auto 0;
 }
 
 .welcomeStarSvg {
   position: absolute;
-  top: clamp(6px, 2dvh, 18px);
-  left: 10%;
+  top: -6%;
+  left: -8%;
   width: 30px;
   height: 30px;
   transform: rotate(-10deg);
@@ -106,8 +112,8 @@
 
 .welcomeHeartBubbleSvg {
   position: absolute;
-  top: clamp(2px, 1.5dvh, 12px);
-  right: 9%;
+  top: -10%;
+  right: -6%;
   width: 52px;
   height: 48px;
   pointer-events: none;
@@ -115,9 +121,8 @@
 
 .welcomeHeroImage {
   display: block;
-  width: min(76vw, 296px, 34dvh);
+  width: 100%;
   height: auto;
-  max-height: 100%;
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
@@ -128,11 +133,10 @@
   width: 100%;
   flex-direction: column;
   align-items: center;
-  padding: 4px 24px clamp(14px, 3dvh, 24px);
 }
 
 .welcomeCopy {
-  margin: 0 0 clamp(18px, 3dvh, 24px);
+  margin: 0 0 clamp(16px, 2.5dvh, 22px);
   color: #3f281a;
   font-size: 16px;
   font-weight: var(--font-weight-medium);
