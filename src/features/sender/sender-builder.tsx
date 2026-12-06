@@ -1262,31 +1262,154 @@ export function SenderBuilder({
     return (
       <main className={styles.welcomeScreen}>
         <section className={styles.welcomeFrame} aria-labelledby="sender-welcome-title">
-          <NextImage
-            src="/assets/sender/sender-welcome-bg-v3-hd.webp"
-            alt=""
-            fill
-            priority
-            unoptimized
-            sizes="(max-width: 430px) 100vw, 430px"
-            className={styles.welcomeBackground}
-          />
+          <div className={styles.welcomeHeader}>
+            <svg
+              viewBox="0 0 280 86"
+              fill="none"
+              className={styles.welcomeLogoSvg}
+              role="img"
+              aria-label="Ta-da!"
+            >
+              {/* Hand-lettered playful "Ta-da!" in crisp vector strokes */}
+              <path
+                d="M16 30C33 20 55 14 78 13"
+                stroke="#432818"
+                strokeWidth="12.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M47 19C47 36 46 56 49 74"
+                stroke="#432818"
+                strokeWidth="12.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M98 44C91 40 81 43 77 52C73 61 78 72 88 72C96 72 103 65 104 54L104 45C104 55 105 66 109 71"
+                stroke="#432818"
+                strokeWidth="11.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M124 53C131 52 138 51.5 144 51.5"
+                stroke="#432818"
+                strokeWidth="9.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M180 44C173 40 163 44 159 53C155 62 160 72 170 72C178 72 184 64 185 54M188 15C186 35 184 55 187 71"
+                stroke="#432818"
+                strokeWidth="11.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M225 44C218 40 208 43 204 52C200 61 205 72 215 72C223 72 230 65 231 54L231 45C231 55 232 66 236 71"
+                stroke="#432818"
+                strokeWidth="11.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M261 17C259 31 256 44 254 54"
+                stroke="#432818"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              <circle cx="250.5" cy="70.5" r="6.8" fill="#432818" />
+            </svg>
 
-          <div className={styles.srOnly}>
-            <h1 id="sender-welcome-title">准备一份心意，给 TA 一个惊喜</h1>
-            <p>为重要的人制作一份超有仪式感的生日惊喜。</p>
+            <p className={styles.welcomeTagline}>
+              <span>超有仪式感的</span>
+              <span className={styles.welcomeTaglineAccent}>
+                生日惊喜
+                <svg viewBox="0 0 88 10" fill="none" className={styles.welcomeUnderline} aria-hidden="true">
+                  <path d="M2 7.5C24 2.8 58 2 86 4.8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+              </span>
+              <svg viewBox="0 0 28 24" fill="none" className={styles.welcomeTaglineSparkles} aria-hidden="true">
+                <path
+                  d="M11 2C11.8 6.8 13.4 8.4 18 9.2C13.4 10 11.8 11.6 11 16.4C10.2 11.6 8.6 10 4 9.2C8.6 8.4 10.2 6.8 11 2Z"
+                  fill="#FFCE5C"
+                />
+                <path
+                  d="M22.5 13C23 15.6 23.8 16.4 26.4 16.9C23.8 17.4 23 18.2 22.5 20.8C22 18.2 21.2 17.4 18.6 16.9C21.2 16.4 22 15.6 22.5 13Z"
+                  fill="#FFBE3D"
+                />
+              </svg>
+            </p>
           </div>
 
-          <button
-            type="button"
-            className={styles.welcomeButton}
-            onClick={startCreating}
-            aria-label="开始准备生日惊喜"
-          >
-            <PrimaryActionDecoration />
-            <span className={styles.welcomeButtonLabel}>开始准备</span>
-          </button>
-          <a href="/create/works" className={styles.worksEntry}>我的作品</a>
+          <div className={styles.welcomeHeroWrap}>
+            <svg viewBox="0 0 40 40" fill="none" className={styles.welcomeStarSvg} aria-hidden="true">
+              <path
+                d="M18.2 5.4C19 3.6 21.6 3.7 22.2 5.6L24.8 12.6C25.1 13.4 25.8 13.9 26.6 14L33.9 14.5C35.8 14.6 36.6 17 35.1 18.2L29.6 22.9C29 23.4 28.7 24.3 28.9 25.1L30.8 32.2C31.3 34.1 29.2 35.6 27.6 34.6L21.3 30.8C20.6 30.4 19.7 30.4 19 30.8L12.7 34.6C11.1 35.6 9 34.1 9.5 32.2L11.4 25.1C11.6 24.3 11.3 23.4 10.7 22.9L5.2 18.2C3.7 17 4.5 14.6 6.4 14.5L13.7 14C14.5 13.9 15.2 13.4 15.5 12.6L18.2 5.4Z"
+                fill="#FFD062"
+                stroke="#D4953A"
+                strokeWidth="2.1"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            <svg viewBox="0 0 64 58" fill="none" className={styles.welcomeHeartBubbleSvg} aria-hidden="true">
+              <path
+                d="M32 6C46.8 6 58 15.6 58 28C58 40.4 46.8 50 32 50C27.5 50 23.3 49 19.6 47.4L10 51.5L13.5 42.8C8.8 38.9 6 33.7 6 28C6 15.6 17.2 6 32 6Z"
+                fill="#FFFDF9"
+                stroke="#E4CFC0"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M32 37.8C32 37.8 21.5 31.4 21.5 24.4C21.5 21 24.1 18.5 27.2 18.5C29.4 18.5 31.1 19.7 32 21.4C32.9 19.7 34.6 18.5 36.8 18.5C39.9 18.5 42.5 21 42.5 24.4C42.5 31.4 32 37.8 32 37.8Z"
+                fill="#FA907B"
+              />
+            </svg>
+
+            <NextImage
+              src="/assets/sender/sender-welcome-girl-v3-hd.webp"
+              alt="抱着珊瑚色丝带生日礼盒开心微笑的插画女孩"
+              width={1137}
+              height={936}
+              priority
+              unoptimized
+              className={styles.welcomeHeroImage}
+            />
+          </div>
+
+          <div className={styles.welcomeCtaArea}>
+            <h1 id="sender-welcome-title" className={styles.welcomeCopy}>
+              准备一份<span>心意</span>，
+              <br />
+              给 TA 一个<span>惊喜</span>。
+            </h1>
+
+            <button
+              type="button"
+              className={styles.welcomeButton}
+              onClick={startCreating}
+              aria-label="开始准备生日惊喜"
+            >
+              <PrimaryActionDecoration />
+              <span className={styles.welcomeButtonLabel}>开始准备</span>
+            </button>
+
+            <a href="/create/works" className={styles.worksEntry}>我的作品</a>
+          </div>
+
+          <div className={styles.welcomeFooterArc} aria-hidden="true">
+            <svg viewBox="0 0 36 32" fill="none" className={styles.welcomeFooterGiftSvg}>
+              <rect x="7" y="13" width="22" height="15" rx="3" stroke="#FA907B" strokeWidth="2.1" />
+              <rect x="5" y="9" width="26" height="5" rx="2" stroke="#FA907B" strokeWidth="2.1" />
+              <path d="M18 9V28" stroke="#FA907B" strokeWidth="2.1" />
+              <path d="M18 9C15.5 4.2 10.8 4.4 11.4 7.8C11.8 9.2 15.2 9.2 18 9Z" stroke="#FA907B" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M18 9C20.5 4.2 25.2 4.4 24.6 7.8C24.2 9.2 20.8 9.2 18 9Z" stroke="#FA907B" strokeWidth="2" strokeLinejoin="round" />
+            </svg>
+            <p className={styles.welcomeFooterCaption}>
+              <i />
+              <span>把心意好好装进去</span>
+              <i />
+            </p>
+          </div>
         </section>
       </main>
     );

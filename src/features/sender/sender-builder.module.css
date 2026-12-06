@@ -14,32 +14,140 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: #faf5ef;
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  background: #faf4ef;
 }
 
 .welcomeFrame {
   position: relative;
-  width: min(100vw, 430px, calc(100dvh * 0.462581));
-  aspect-ratio: 853 / 1844;
-  height: auto;
+  display: grid;
+  grid-template-rows: auto minmax(180px, 1fr) auto auto;
+  justify-items: center;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  padding-top: max(clamp(28px, 6dvh, 52px), env(safe-area-inset-top));
   overflow: hidden;
   isolation: isolate;
+  text-align: center;
 }
 
-.welcomeBackground {
+.welcomeHeader {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 24px;
+}
+
+.welcomeLogoSvg {
+  display: block;
+  width: clamp(190px, 52vw, 228px);
+  height: auto;
+}
+
+.welcomeTagline {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  color: #3f281a;
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+}
+
+.welcomeTaglineAccent {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 4px;
+  color: var(--coral);
+  font-weight: var(--font-weight-bold);
+}
+
+.welcomeUnderline {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: -2px;
+  width: calc(100% + 6px);
+  height: 8px;
+  color: color-mix(in srgb, var(--coral) 76%, transparent);
+}
+
+.welcomeTaglineSparkles {
+  display: block;
+  width: 24px;
+  height: 20px;
+  margin-left: 2px;
+  transform: translateY(-2px);
+}
+
+.welcomeHeroWrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(88vw, 356px);
+  min-height: 0;
+  padding: clamp(22px, 4dvh, 36px) 16px clamp(6px, 1.5dvh, 14px);
+}
+
+.welcomeStarSvg {
+  position: absolute;
+  top: clamp(6px, 2dvh, 18px);
+  left: 10%;
+  width: 30px;
+  height: 30px;
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+
+.welcomeHeartBubbleSvg {
+  position: absolute;
+  top: clamp(2px, 1.5dvh, 12px);
+  right: 9%;
+  width: 52px;
+  height: 48px;
+  pointer-events: none;
+}
+
+.welcomeHeroImage {
+  display: block;
+  width: min(76vw, 296px, 34dvh);
+  height: auto;
+  max-height: 100%;
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
 }
 
+.welcomeCtaArea {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 24px clamp(14px, 3dvh, 24px);
+}
+
+.welcomeCopy {
+  margin: 0 0 clamp(18px, 3dvh, 24px);
+  color: #3f281a;
+  font-size: 16px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.7;
+  letter-spacing: 0.05em;
+}
+
+.welcomeCopy span {
+  color: var(--coral);
+  font-weight: var(--font-weight-bold);
+}
+
 .welcomeButton {
-  position: absolute;
-  top: 72.5%;
-  left: 21%;
-  width: 58%;
+  position: relative;
+  width: min(100%, 236px);
   height: 56px;
   margin: 0;
   padding: 0;
@@ -52,9 +160,9 @@
   box-shadow: var(--btn-shadow-primary);
   color: var(--on-dark);
   font: inherit;
-  font-size: clamp(18px, 4.8vw, 20px);
+  font-size: clamp(18px, 4.8vw, 19px);
   font-weight: var(--font-weight-bold);
-  animation: welcome-button-reveal 460ms ease-out 360ms both;
+  animation: welcome-button-reveal 420ms ease-out 180ms both;
   transition:
     opacity 160ms ease,
     transform 120ms ease-out;
@@ -68,20 +176,65 @@
 }
 
 .worksEntry {
-  position: absolute;
-  top: 81.2%;
-  left: 25%;
-  width: 50%;
   min-height: 44px;
-  display: flex;
+  margin-top: 8px;
+  padding: 0 12px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--color-ink);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-underline-offset: 5px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.welcomeFooterArc {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 18px 24px max(18px, env(safe-area-inset-bottom));
+}
+
+.welcomeFooterArc::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: -1;
+  width: 145%;
+  height: 185%;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 0 0;
+  background: #f2ebe3;
+}
+
+.welcomeFooterGiftSvg {
+  display: block;
+  width: 28px;
+  height: 25px;
+}
+
+.welcomeFooterCaption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.08em;
+}
+
+.welcomeFooterCaption i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--coral);
 }
 .worksEntry:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
 .basicsFields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
