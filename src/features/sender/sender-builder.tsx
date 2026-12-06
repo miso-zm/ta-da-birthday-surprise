@@ -1341,49 +1341,51 @@ export function SenderBuilder({
               </p>
             </div>
 
-            <div className={styles.welcomeHeroStage}>
-              <svg viewBox="0 0 40 40" fill="none" className={styles.welcomeStarSvg} aria-hidden="true">
-                <path
-                  d="M18.2 5.4C19 3.6 21.6 3.7 22.2 5.6L24.8 12.6C25.1 13.4 25.8 13.9 26.6 14L33.9 14.5C35.8 14.6 36.6 17 35.1 18.2L29.6 22.9C29 23.4 28.7 24.3 28.9 25.1L30.8 32.2C31.3 34.1 29.2 35.6 27.6 34.6L21.3 30.8C20.6 30.4 19.7 30.4 19 30.8L12.7 34.6C11.1 35.6 9 34.1 9.5 32.2L11.4 25.1C11.6 24.3 11.3 23.4 10.7 22.9L5.2 18.2C3.7 17 4.5 14.6 6.4 14.5L13.7 14C14.5 13.9 15.2 13.4 15.5 12.6L18.2 5.4Z"
-                  fill="#FFD062"
-                  stroke="#D4953A"
-                  strokeWidth="2.1"
-                  strokeLinejoin="round"
-                />
-              </svg>
+            <div className={styles.welcomeHeroGroup}>
+              <div className={styles.welcomeHeroStage}>
+                <svg viewBox="0 0 40 40" fill="none" className={styles.welcomeStarSvg} aria-hidden="true">
+                  <path
+                    d="M18.2 5.4C19 3.6 21.6 3.7 22.2 5.6L24.8 12.6C25.1 13.4 25.8 13.9 26.6 14L33.9 14.5C35.8 14.6 36.6 17 35.1 18.2L29.6 22.9C29 23.4 28.7 24.3 28.9 25.1L30.8 32.2C31.3 34.1 29.2 35.6 27.6 34.6L21.3 30.8C20.6 30.4 19.7 30.4 19 30.8L12.7 34.6C11.1 35.6 9 34.1 9.5 32.2L11.4 25.1C11.6 24.3 11.3 23.4 10.7 22.9L5.2 18.2C3.7 17 4.5 14.6 6.4 14.5L13.7 14C14.5 13.9 15.2 13.4 15.5 12.6L18.2 5.4Z"
+                    fill="#FFD062"
+                    stroke="#D4953A"
+                    strokeWidth="2.1"
+                    strokeLinejoin="round"
+                  />
+                </svg>
 
-              <svg viewBox="0 0 64 58" fill="none" className={styles.welcomeHeartBubbleSvg} aria-hidden="true">
-                <path
-                  d="M32 6C46.8 6 58 15.6 58 28C58 40.4 46.8 50 32 50C27.5 50 23.3 49 19.6 47.4L10 51.5L13.5 42.8C8.8 38.9 6 33.7 6 28C6 15.6 17.2 6 32 6Z"
-                  fill="#FFFDF9"
-                  stroke="#E4CFC0"
-                  strokeWidth="2.2"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M32 37.8C32 37.8 21.5 31.4 21.5 24.4C21.5 21 24.1 18.5 27.2 18.5C29.4 18.5 31.1 19.7 32 21.4C32.9 19.7 34.6 18.5 36.8 18.5C39.9 18.5 42.5 21 42.5 24.4C42.5 31.4 32 37.8 32 37.8Z"
-                  fill="#FA907B"
-                />
-              </svg>
+                <svg viewBox="0 0 64 58" fill="none" className={styles.welcomeHeartBubbleSvg} aria-hidden="true">
+                  <path
+                    d="M32 6C46.8 6 58 15.6 58 28C58 40.4 46.8 50 32 50C27.5 50 23.3 49 19.6 47.4L10 51.5L13.5 42.8C8.8 38.9 6 33.7 6 28C6 15.6 17.2 6 32 6Z"
+                    fill="#FFFDF9"
+                    stroke="#E4CFC0"
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M32 37.8C32 37.8 21.5 31.4 21.5 24.4C21.5 21 24.1 18.5 27.2 18.5C29.4 18.5 31.1 19.7 32 21.4C32.9 19.7 34.6 18.5 36.8 18.5C39.9 18.5 42.5 21 42.5 24.4C42.5 31.4 32 37.8 32 37.8Z"
+                    fill="#FA907B"
+                  />
+                </svg>
 
-              <NextImage
-                src="/assets/sender/sender-welcome-girl-v3-hd.webp"
-                alt="抱着珊瑚色丝带生日礼盒开心微笑的插画女孩"
-                width={1137}
-                height={936}
-                priority
-                unoptimized
-                className={styles.welcomeHeroImage}
-              />
-            </div>
+                <NextImage
+                  src="/assets/sender/sender-welcome-girl-v3-hd.webp"
+                  alt="抱着珊瑚色丝带生日礼盒开心微笑的插画女孩"
+                  width={1137}
+                  height={936}
+                  priority
+                  unoptimized
+                  className={styles.welcomeHeroImage}
+                />
+              </div>
 
-            <div className={styles.welcomeCtaArea}>
               <h1 id="sender-welcome-title" className={styles.welcomeCopy}>
                 准备一份<span>心意</span>，
                 <br />
-                给 TA 一个<span>惊喜</span>。
+                给 TA 一个<span>惊喜</span>
               </h1>
+            </div>
 
+            <div className={styles.welcomeCtaArea}>
               <button
                 type="button"
                 className={styles.welcomeButton}
