@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "@phosphor-icons/react";
+import { Check, Info, X } from "@phosphor-icons/react";
 import NextImage from "next/image";
 import type { StaticImageData } from "next/image";
 import {
@@ -1379,15 +1379,33 @@ export function SenderBuilder({
         </section>
 
         {loadMessage ? (
-          <p className={styles.notice} role="status">
-            {loadMessage}
-          </p>
+          <div className={styles.notice} role="status">
+            <Info size={16} weight="bold" className={styles.noticeIcon} aria-hidden="true" />
+            <span>{loadMessage}</span>
+            <button
+              type="button"
+              className={styles.noticeDismiss}
+              onClick={() => setLoadMessage("")}
+              aria-label="关闭提示"
+            >
+              <X size={14} weight="bold" aria-hidden="true" />
+            </button>
+          </div>
         ) : null}
 
         {saveError ? (
-          <p className={styles.notice} role="status">
-            {saveError}
-          </p>
+          <div className={styles.notice} role="status">
+            <Info size={16} weight="bold" className={styles.noticeIcon} aria-hidden="true" />
+            <span>{saveError}</span>
+            <button
+              type="button"
+              className={styles.noticeDismiss}
+              onClick={() => setSaveError("")}
+              aria-label="关闭提示"
+            >
+              <X size={14} weight="bold" aria-hidden="true" />
+            </button>
+          </div>
         ) : null}
 
         {!isScrapbookEditor ? <ErrorPanel errors={currentErrors} /> : null}
@@ -1737,7 +1755,7 @@ export function SenderBuilder({
                     />
                   </Field>
                   {giftInput.trim() && !getPublicGiftLink(giftInput) ? (
-                    <p className={styles.notice} role="alert">未识别到可用的淘宝或京东送礼链接，请检查后再试。</p>
+                    <p className={styles.inlineFieldError} role="alert">未识别到可用的淘宝或京东送礼链接，请检查后再试。</p>
                   ) : null}
                   <TadaMessage message="淘宝提取码请另行发给 TA。" />
                 </>

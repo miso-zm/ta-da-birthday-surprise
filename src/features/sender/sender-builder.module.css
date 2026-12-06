@@ -658,16 +658,55 @@
 }
 
 .notice {
-  padding: 12px 14px;
-  background: color-mix(in srgb, var(--butter) 32%, var(--paper));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 10px 10px 13px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--color-ink);
+  box-shadow: 0 2px 10px rgb(91 70 54 / 4%);
+}
+
+.noticeIcon {
+  color: var(--coral);
+  flex-shrink: 0;
+}
+
+.noticeDismiss {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.noticeDismiss:hover {
+  background: color-mix(in srgb, var(--color-ink-muted) 12%, transparent);
+  color: var(--color-ink);
+}
+
+.inlineFieldError {
+  margin: -6px 2px 12px;
+  color: #b84245;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
 }
 
 .errorPanel {
   margin-bottom: 18px;
-  padding: 13px 15px;
-  border: 1px solid color-mix(in srgb, var(--color-danger) 64%, transparent);
-  background: color-mix(in srgb, var(--pink) 26%, var(--paper));
-  color: var(--coral-dark);
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-danger) 24%, var(--ui-line));
+  background: color-mix(in srgb, var(--color-danger) 6%, var(--paper));
+  color: #b84245;
 }
 
 .errorPanel ul {

@@ -118,9 +118,10 @@
   gap: 10px;
   margin-top: 14px;
   padding: 10px 10px 10px 13px;
-  border: 1px solid color-mix(in srgb, var(--coral) 34%, var(--ui-line));
-  border-radius: 16px;
-  background: #fffaf0;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
 }
 
 .photoNotice p {
