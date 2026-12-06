@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const immutableArtwork = [
   "/assets/opening/receiver-opening-bg-v4.webp",
+  "/assets/opening/receiver-opening-tada-v5-hd.webp",
   "/assets/sender/sender-welcome-bg-v2.webp",
+  "/assets/sender/sender-welcome-girl-v3-hd.webp",
   "/assets/blow-candles/flame-sprite-v2.webp",
   "/assets/rps/tada-card-back-v2.webp",
   "/assets/rps/tada-card-win-v2.webp",
@@ -11,6 +13,8 @@ const immutableArtwork = [
   "/assets/gift/gift-preopen-hero-v2.webp",
   "/assets/gift/tada-gift-receipt-hero-v2.webp",
   "/assets/gift/tada-gift-reveal-complete-v3.webp",
+  "/assets/gift/gift-ending-heading-ornaments-blue-v1.webp",
+  "/assets/gift/gift-ending-footer-blue-v1.webp",
   "/assets/tada/tada-companion-guide-v2.webp",
   "/assets/demo/portfolio-scrapbook-v2.webp",
   "/assets/demo/portfolio-portrait-v2.webp",
