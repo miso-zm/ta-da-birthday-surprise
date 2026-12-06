@@ -177,21 +177,37 @@
 }
 
 .footerArea {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 2px;
   width: 100%;
-  padding-top: 8px;
+  padding: 18px 24px max(6px, env(safe-area-inset-bottom));
+}
+
+.footerArea::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: -1;
+  width: 145%;
+  height: 185%;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 0 0;
+  background: #f1e9e3;
 }
 
 .footerGiftSvg {
   display: block;
-  width: 24px;
-  height: 22px;
+  width: 28px;
+  height: 25px;
 }
 
 .filingFooter {
   width: 100%;
+  padding-top: 4px;
+  padding-bottom: 10px;
 }
 
 @keyframes button-arrive {
