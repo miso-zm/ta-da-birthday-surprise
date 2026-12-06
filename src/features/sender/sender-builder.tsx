@@ -1263,7 +1263,7 @@ export function SenderBuilder({
       <main className={styles.welcomeScreen}>
         <section className={styles.welcomeFrame} aria-labelledby="sender-welcome-title">
           <NextImage
-            src="/assets/sender/sender-welcome-bg-v3.webp"
+            src="/assets/sender/sender-welcome-bg-v3-hd.webp"
             alt=""
             fill
             priority
