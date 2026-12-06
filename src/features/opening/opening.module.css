@@ -25,22 +25,24 @@
   display: flex;
   width: 100%;
   flex: 1;
+  max-height: 700px;
+  margin: auto 0;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(20px, 3.2dvh, 30px);
-  padding: max(clamp(22px, 4dvh, 40px), env(safe-area-inset-top)) 24px clamp(12px, 2.4dvh, 24px);
+  justify-content: space-between;
+  gap: clamp(18px, 3dvh, 32px);
+  padding: max(clamp(32px, 5.8dvh, 52px), env(safe-area-inset-top)) 24px clamp(26px, 4.4dvh, 42px);
 }
 
 .header {
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: 5px;
 }
 
 .logoSvg {
   display: block;
-  width: clamp(188px, 50vw, 224px);
+  width: clamp(164px, 44vw, 196px);
   height: auto;
 }
 
@@ -49,17 +51,17 @@
   align-items: center;
   gap: 2px;
   margin: 0;
-  color: #3f281a;
-  font-size: 15px;
+  color: #7a6052;
+  font-size: 13.5px;
   font-weight: var(--font-weight-medium);
   line-height: 1.45;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .taglineAccent {
   position: relative;
   display: inline-block;
-  padding-bottom: 4px;
+  padding-bottom: 3px;
   color: var(--coral);
   font-weight: var(--font-weight-bold);
 }
@@ -70,28 +72,36 @@
   right: -3px;
   bottom: -2px;
   width: calc(100% + 6px);
-  height: 8px;
-  color: color-mix(in srgb, var(--coral) 76%, transparent);
+  height: 7px;
+  color: color-mix(in srgb, var(--coral) 72%, transparent);
 }
 
 .taglineSparkles {
   display: block;
-  width: 24px;
-  height: 20px;
+  width: 22px;
+  height: 18px;
   margin-left: 2px;
   transform: translateY(-2px);
 }
 
+.heroGroup {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 2.4dvh, 22px);
+}
+
 .heroStage {
   position: relative;
-  width: min(74vw, 296px, 36dvh);
-  margin: clamp(16px, 2.8dvh, 26px) auto 0;
+  width: min(86vw, 336px, 42dvh);
+  margin: 0 auto;
 }
 
 .starSvg {
   position: absolute;
-  top: -8%;
-  left: -4%;
+  top: -6%;
+  left: 0;
   width: 28px;
   height: 28px;
   transform: rotate(-12deg);
@@ -100,8 +110,8 @@
 
 .heartSvg {
   position: absolute;
-  top: -4%;
-  right: 4%;
+  top: -2%;
+  right: 3%;
   width: 24px;
   height: 22px;
   transform: rotate(10deg);
@@ -125,12 +135,12 @@
 }
 
 .copy {
-  margin: 0 0 clamp(16px, 2.5dvh, 22px);
+  margin: 0;
   color: #3f281a;
-  font-size: 16px;
-  font-weight: var(--font-weight-medium);
-  line-height: 1.6;
-  letter-spacing: 0.05em;
+  font-size: clamp(18px, 4.8vw, 20px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+  letter-spacing: 0.03em;
 }
 
 .copy span {
@@ -140,7 +150,7 @@
 
 .openButton {
   position: relative;
-  width: min(100%, 236px);
+  width: min(100%, 288px);
   height: 56px;
   margin: 0;
   padding: 0;
