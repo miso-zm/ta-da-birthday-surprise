@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Gift, Sparkle } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react";
 import NextImage from "next/image";
 import type { StaticImageData } from "next/image";
 import {
@@ -1262,62 +1262,31 @@ export function SenderBuilder({
     return (
       <main className={styles.welcomeScreen}>
         <section className={styles.welcomeFrame} aria-labelledby="sender-welcome-title">
-          <div className={styles.welcomeHeader}>
-            <div className={styles.welcomeLogoRow}>
-              <span className={styles.welcomeBrand}>Ta-da!</span>
-            </div>
-            <p className={styles.welcomeTagline}>
-              超有仪式感的
-              <span className={styles.welcomeTaglineAccent}>
-                生日惊喜
-                <svg viewBox="0 0 88 8" fill="none" className={styles.welcomeUnderline} aria-hidden="true">
-                  <path d="M2 6C24 2.2 58 1.6 86 4.4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-                </svg>
-              </span>
-              <Sparkle size={14} weight="fill" className={styles.welcomeTaglineStar} aria-hidden="true" />
-            </p>
+          <NextImage
+            src="/assets/sender/sender-welcome-bg-v3.webp"
+            alt=""
+            fill
+            priority
+            unoptimized
+            sizes="(max-width: 430px) 100vw, 430px"
+            className={styles.welcomeBackground}
+          />
+
+          <div className={styles.srOnly}>
+            <h1 id="sender-welcome-title">准备一份心意，给 TA 一个惊喜</h1>
+            <p>为重要的人制作一份超有仪式感的生日惊喜。</p>
           </div>
 
-          <div className={styles.welcomeHeroWrap}>
-            <NextImage
-              src="/assets/sender/sender-welcome-hero-v4.webp"
-              alt="抱着珊瑚色丝带生日礼盒开心微笑的插画女孩"
-              width={784}
-              height={784}
-              priority
-              unoptimized
-              className={styles.welcomeHeroImage}
-            />
-          </div>
-
-          <div className={styles.welcomeCtaArea}>
-            <h1 id="sender-welcome-title" className={styles.welcomeCopy}>
-              准备一份<span>心意</span>，
-              <br />
-              给 TA 一个<span>惊喜</span>。
-            </h1>
-
-            <button
-              type="button"
-              className={styles.welcomeButton}
-              onClick={startCreating}
-              aria-label="开始准备生日惊喜"
-            >
-              <PrimaryActionDecoration />
-              <span className={styles.welcomeButtonLabel}>开始准备</span>
-            </button>
-
-            <a href="/create/works" className={styles.worksEntry}>我的作品</a>
-          </div>
-
-          <div className={styles.welcomeFooterArc} aria-hidden="true">
-            <Gift size={20} weight="regular" className={styles.welcomeFooterIcon} />
-            <p className={styles.welcomeFooterCaption}>
-              <i />
-              <span>把心意好好装进去</span>
-              <i />
-            </p>
-          </div>
+          <button
+            type="button"
+            className={styles.welcomeButton}
+            onClick={startCreating}
+            aria-label="开始准备生日惊喜"
+          >
+            <PrimaryActionDecoration />
+            <span className={styles.welcomeButtonLabel}>开始准备</span>
+          </button>
+          <a href="/create/works" className={styles.worksEntry}>我的作品</a>
         </section>
       </main>
     );
