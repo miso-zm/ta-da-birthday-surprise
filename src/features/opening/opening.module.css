@@ -85,7 +85,7 @@
 .heroStage {
   position: relative;
   width: min(74vw, 296px, 36dvh);
-  margin: 4px auto 0;
+  margin: clamp(16px, 2.8dvh, 26px) auto 0;
 }
 
 .starSvg {

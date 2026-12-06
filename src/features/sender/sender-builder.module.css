@@ -97,7 +97,7 @@
 .welcomeHeroStage {
   position: relative;
   width: min(72vw, 286px, 36dvh);
-  margin: 6px auto 0;
+  margin: clamp(16px, 2.8dvh, 26px) auto 0;
 }
 
 .welcomeStarSvg {
